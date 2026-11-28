@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: FIBONACCI VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-28 13:48+0000\n"
+"POT-Creation-Date: 2026-11-28 18:26+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -64,12 +64,6 @@ msgstr "Найти марку"
 
 msgid "Nothing found"
 msgstr "Ничего не найдено"
-
-msgid "Choose a country"
-msgstr "Выберите страну"
-
-msgid "Find a country"
-msgstr "Найти страну"
 
 msgid "Characteristics"
 msgstr "Характеристики"
@@ -768,6 +762,15 @@ msgstr "Продать"
 
 msgid "Profile"
 msgstr "Профиль"
+
+msgid "Choose a country"
+msgstr "Выберите страну"
+
+msgid "Find a country"
+msgstr "Найти страну"
+
+msgid "Not set"
+msgstr "Не указана"
 
 msgid "Remove from favorites"
 msgstr "Убрать из избранного"

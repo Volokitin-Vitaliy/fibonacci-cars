@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.utils.translation import gettext_lazy as _
 
-from cars.forms import country_choices, phone_validator
+from cars.forms import country_choices, country_options, phone_validator
 
 User = get_user_model()
 
@@ -13,6 +13,9 @@ class ProfileFieldsMixin(forms.Form):
     last_name = forms.CharField(label=_('Last name'), max_length=50)
     middle_name = forms.CharField(label=_('Middle name'), max_length=50, required=False)
     country = forms.ChoiceField(label=_('Country'), choices=country_choices)
+
+    def country_options(self):
+        return country_options(self['country'])
 
 
 class AccountFieldsMixin(ProfileFieldsMixin):
@@ -38,9 +41,9 @@ class RegistrationForm(ProfileFieldsMixin, UserCreationForm):
 
     class Meta:
         model = User
-        fields = ('last_name', 'first_name', 'email', 'country')
+        fields = ('first_name', 'last_name', 'email', 'country')
 
-    field_order = ('last_name', 'first_name', 'email', 'country',
+    field_order = ('first_name', 'last_name', 'email', 'country',
                    'password1', 'password2')
 
     def clean_email(self):
@@ -72,7 +75,7 @@ class LoginForm(AuthenticationForm):
 class AccountForm(AccountFieldsMixin, forms.ModelForm):
     class Meta:
         model = User
-        fields = ('last_name', 'first_name', 'middle_name', 'email', 'phone', 'country')
+        fields = ('first_name', 'last_name', 'middle_name', 'email', 'phone', 'country')
 
     def clean_email(self):
         email = self.cleaned_data['email'].lower()

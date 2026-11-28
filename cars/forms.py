@@ -13,7 +13,7 @@ from django_countries import countries
 from . import images
 from .models import Car, CarPhoto, Make
 
-EXCLUDED_COUNTRIES = {'RU'}
+EXCLUDED_COUNTRIES = {'RU', 'BY'}  # never offered anywhere (see also COUNTRIES_OVERRIDE)
 
 
 def country_choices():
@@ -23,6 +23,17 @@ def country_choices():
 def flag_emoji(code):
     """'DE' -> the German flag emoji."""
     return ''.join(chr(0x1F1E6 + ord(ch) - ord('A')) for ch in code.upper() if 'A' <= ch <= 'Z')
+
+
+def country_options(bound_field):
+    """Countries for the searchable dropdown: name in the visitor's language, flag, and
+    the English name and code too, so 'germ', 'герм' and 'de' all find Germany."""
+    with override('en'):
+        english = dict(country_choices())
+    current = str(bound_field.value() or '')
+    return [{'code': code, 'name': name, 'flag': flag_emoji(code), 'selected': code == current,
+             'search': f'{name} {english.get(code, "")} {code}'.lower()}
+            for code, name in country_choices() if code]
 
 
 phone_validator = RegexValidator(
@@ -91,14 +102,7 @@ class CarForm(forms.ModelForm):
             self.initial['accident'] = str(self.instance.accident)
 
     def country_options(self):
-        """Countries for the searchable dropdown: name in the visitor's language, flag, and
-        the English name and code too, so 'germ', 'герм' and 'de' all find Germany."""
-        with override('en'):
-            english = dict(country_choices())
-        current = str(self['country'].value() or '')
-        return [{'code': code, 'name': name, 'flag': flag_emoji(code), 'selected': code == current,
-                 'search': f'{name} {english.get(code, "")} {code}'.lower()}
-                for code, name in country_choices() if code]
+        return country_options(self['country'])
 
     def clean_year(self):
         year = self.cleaned_data.get('year')

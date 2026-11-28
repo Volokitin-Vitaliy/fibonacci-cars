@@ -9,12 +9,12 @@
     <form method="post" class="space-y-5">
         {% csrf_token %}
         <div class="grid sm:grid-cols-2 gap-5">
-            {% include "includes/field.html" with field=form.last_name %}
             {% include "includes/field.html" with field=form.first_name %}
+            {% include "includes/field.html" with field=form.last_name %}
         </div>
         <div class="grid sm:grid-cols-2 gap-5">
             {% include "includes/field.html" with field=form.email %}
-            {% include "includes/field.html" with field=form.country %}
+            {% include "includes/country_picker.html" with field=form.country options=form.country_options %}
         </div>
         <div class="grid sm:grid-cols-2 gap-5">
             {% include "includes/field.html" with field=form.password1 %}

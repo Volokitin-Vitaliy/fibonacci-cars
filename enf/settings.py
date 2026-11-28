@@ -211,6 +211,8 @@ LOCALE_PATHS = [BASE_DIR / 'locale']
 LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
 
 TIME_ZONE = 'UTC'
+# Russia and Belarus are not offered in any country list (forms, admin).
+COUNTRIES_OVERRIDE = {'RU': None, 'BY': None}
 # Times in the admin analytics (hours of the day, days, months) are shown in this zone.
 ADMIN_TIME_ZONE = os.getenv('ADMIN_TIME_ZONE', 'Europe/Berlin')
 USE_I18N = True

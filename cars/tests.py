@@ -1840,3 +1840,32 @@ class SchedulerTests(TestCase):
         page = self.client.get(reverse('admin:index'))
         self.assertContains(page, 'Interrupted')
         self.assertContains(page, 'Stopped by a site update')
+
+
+class CountryListTests(TestCase):
+    def test_russia_and_belarus_are_never_offered(self):
+        from cars.forms import country_choices
+        codes = {c for c, _ in country_choices()}
+        self.assertNotIn('RU', codes)
+        self.assertNotIn('BY', codes)
+        self.assertIn('UA', codes)
+        page = self.client.get('/ru/users/register/')
+        self.assertNotContains(page, 'value="BY"')
+        self.assertNotContains(page, 'value="RU"')
+        from django_countries import countries
+        self.assertNotIn('BY', dict(countries))   # also gone from the admin / model lists
+
+    def test_sign_up_has_country_search_and_first_name_first(self):
+        page = self.client.get('/ru/users/register/')
+        self.assertContains(page, 'data-dropdown-search')
+        self.assertContains(page, '🇩🇪')
+        html = page.content.decode()
+        self.assertLess(html.index('name="first_name"'), html.index('name="last_name"'))
+
+    def test_account_country_can_be_left_empty(self):
+        user = make_user()
+        self.client.force_login(user)
+        page = self.client.get(reverse('users:account'))
+        self.assertContains(page, 'name="country" value=""')
+        html = page.content.decode()
+        self.assertLess(html.index('name="first_name"'), html.index('name="last_name"'))
