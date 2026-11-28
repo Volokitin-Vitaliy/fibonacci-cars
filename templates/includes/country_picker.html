@@ -1,0 +1,30 @@
+{% load i18n %}{# Country as a searchable list with flags (name in both languages and the code find it): field = bound country field, options = country_options(field) #}
+<div>
+                <div class="form-field"><label for="{{ field.auto_id }}-button">{{ field.label }}{% if field.field.required %} *{% endif %}</label></div>
+                <div class="relative" data-dropdown>
+                    <button type="button" id="{{ field.auto_id }}-button" data-dropdown-button aria-haspopup="listbox" aria-expanded="false" class="make-select {% if field.errors %}!border-red-500{% endif %}">
+                        <span class="flex items-center gap-3 min-w-0" data-dropdown-value>
+                            {% for c in options %}{% if c.selected %}<span class="text-lg leading-none shrink-0" aria-hidden="true">{{ c.flag }}</span><span class="truncate">{{ c.name }}</span>{% endif %}{% endfor %}
+                            {% if not field.value %}<span class="text-neutral-500">{% trans 'Choose a country' %}</span>{% endif %}
+                        </span>
+                        <svg class="picker-arrow" data-dropdown-arrow viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 7.2a1 1 0 0 1 1.4 0L10 10.6l3.4-3.4a1 1 0 1 1 1.4 1.4l-4.1 4.1a1 1 0 0 1-1.4 0L5.2 8.6a1 1 0 0 1 0-1.4z"/></svg>
+                    </button>
+                    <div data-dropdown-panel class="picker-panel hidden w-full">
+                        <div class="p-2 border-b border-white/10">
+                            <input type="search" data-dropdown-search placeholder="{% trans 'Find a country' %}" autocomplete="off"
+                                   class="w-full bg-white/[.04] border border-white/10 focus:border-blue-500 rounded-xl outline-none px-3 py-2.5 text-sm">
+                        </div>
+                        <div class="max-h-[50vh] overflow-y-auto py-2" role="listbox">
+                            {% if not field.field.required %}<label data-dropdown-item="— none" class="picker-option cursor-pointer {% if not field.value %}is-active{% endif %}"><input type="radio" name="{{ field.html_name }}" value="" class="sr-only" {% if not field.value %}checked{% endif %}><span class="flex items-center gap-3 min-w-0 text-neutral-400" data-option-face>{% trans 'Not set' %}</span></label>{% endif %}
+                            {% for c in options %}
+                            <label data-dropdown-item="{{ c.search }}" class="picker-option cursor-pointer {% if c.selected %}is-active{% endif %}">
+                                <input type="radio" name="{{ field.html_name }}" value="{{ c.code }}" class="sr-only" {% if c.selected %}checked{% endif %}>
+                                <span class="flex items-center gap-3 min-w-0" data-option-face><span class="text-lg leading-none shrink-0" aria-hidden="true">{{ c.flag }}</span><span class="truncate">{{ c.name }}</span></span>
+                            </label>
+                            {% endfor %}
+                            <div data-dropdown-empty class="hidden px-4 py-3 text-sm text-neutral-500">{% trans 'Nothing found' %}</div>
+                        </div>
+                    </div>
+                </div>
+                {% for e in field.errors %}<p class="text-sm text-red-400 mt-1.5">{{ e }}</p>{% endfor %}
+            </div>
