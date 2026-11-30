@@ -18,9 +18,29 @@
     var main = document.getElementById('main-img');
     var index = document.getElementById('photo-index');
     var thumbs = Array.prototype.slice.call(document.querySelectorAll('.thumb'));
+    // Photos are fetched ahead: the neighbours of the one on screen load in the background,
+    // so an arrow press or a swipe shows the next photo at once. The current photo stays
+    // until the next one is fully ready (no blank or half-drawn frame).
+    var ready = {};
+    function preload(i) {
+        var url = mainImages[(i + images.length) % images.length];
+        if (!ready[url]) {
+            var img = new Image();
+            img.decoding = 'async';
+            img.src = url;
+            ready[url] = img.decode ? img.decode().catch(function () {}) :
+                new Promise(function (done) { img.onload = img.onerror = done; });
+        }
+        return ready[url];
+    }
+    function preloadAround(i) { preload(i + 1); preload(i - 1); preload(i + 2); }
     function showInline(i) {
         current = (i + images.length) % images.length;
-        if (main.getAttribute('src') !== mainImages[current]) { main.classList.remove('is-loaded'); main.src = mainImages[current]; }
+        var wanted = current, url = mainImages[current];
+        if (main.getAttribute('src') !== url) {
+            preload(current).then(function () { if (current === wanted) main.src = url; });
+        }
+        preloadAround(current);
         if (index) index.textContent = current + 1;
         thumbs.forEach(function (t, k) {
             t.classList.toggle('is-active', k === current);
@@ -28,6 +48,10 @@
         });
     }
     main.addEventListener('load', function () { main.classList.add('is-loaded'); });
+    // Once the page has loaded, get the next and previous photos ready.
+    ready[mainImages[0]] = Promise.resolve();
+    if (document.readyState === 'complete') preloadAround(0);
+    else window.addEventListener('load', function () { preloadAround(0); });
     thumbs.forEach(function (t) { t.addEventListener('click', function () { showInline(+t.dataset.index); }); });
     document.querySelectorAll('[data-step]').forEach(function (b) {
         b.addEventListener('click', function (e) { e.stopPropagation(); showInline(current + (+b.dataset.step)); });
