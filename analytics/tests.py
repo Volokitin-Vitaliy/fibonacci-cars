@@ -145,11 +145,12 @@ class DashboardTests(TestCase):
         self.quiet = make_car(ext='Q', model='Roma', make='Porsche')
         now = timezone.now()
         for i in range(5):
-            PageView.objects.create(created_at=now - timedelta(minutes=i), visitor=f'v{i}', is_new=True,
+            PageView.objects.create(created_at=now - timedelta(minutes=i), visitor=f'v{i}', is_new=True, is_human=True,
                                     path=f'/ru/vehicle/{self.popular.pk}/', kind='car', car=self.popular,
                                     device='mobile' if i < 3 else 'desktop', country='DE', lang='ru',
                                     source='Google' if i == 0 else '')
-        PageView.objects.create(created_at=now - timedelta(days=40), visitor='old', is_new=True, path='/ru/', kind='home')
+        PageView.objects.create(created_at=now - timedelta(days=40), visitor='old', is_new=True, is_human=True,
+                                path='/ru/', kind='home')
         Event.objects.create(created_at=now, visitor='v0', kind='whatsapp', car=self.popular)
         self.admin = CustomUser.objects.create_superuser('boss@example.com', 'B', 'O', 'Boss-pass-12345')
 
@@ -216,7 +217,19 @@ class HumanCheckTests(TestCase):
         self.assertEqual(report.bots(period.start, period.end)['visitors'], 1)
         self.assertEqual(car.pk, car.pk)
 
-    def test_old_rows_without_the_check_still_count(self):
+    def test_old_unchecked_rows_are_left_out_but_can_be_shown(self):
         PageView.objects.create(created_at=timezone.now(), visitor='old', path='/', kind='home')  # is_human None
         period = report.Period({'period': 'today'})
-        self.assertEqual(report.totals(period.start, period.end, {})['visitors'], 1)
+        self.assertEqual(report.totals(period.start, period.end, {})['visitors'], 0)
+        self.assertEqual(report.totals(period.start, period.end, {'traffic': 'unverified'})['visitors'], 1)
+        self.assertEqual(report.totals(period.start, period.end, {'traffic': 'all'})['visitors'], 1)
+
+
+class SourceMergeTests(TestCase):
+    def test_old_spellings_are_merged(self):
+        import importlib
+        from django.apps import apps
+        for src in ('instagram', 'Instagram', 'ig', 'tiktok', 'youtube'):
+            PageView.objects.create(created_at=timezone.now(), visitor=src, path='/', kind='home', source=src)
+        importlib.import_module('analytics.migrations.0003_merge_source_spellings').merge(apps, None)
+        self.assertEqual(sorted(set(PageView.objects.values_list('source', flat=True))), ['Instagram', 'TikTok', 'YouTube'])

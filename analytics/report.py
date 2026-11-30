@@ -129,11 +129,15 @@ class Period:
 def filter_views(qs, filters, start, end):
     f = filters
     firsts = PageView.objects.filter(is_new=True, created_at__gte=start, created_at__lt=end).values('visitor')
-    # People only by default: bots posing as browsers never run the page's script.
-    if f.get('traffic') == 'bots':
+    # People only by default: page views whose script reported back. Bots posing as
+    # browsers never run it; rows from before this check (None) cannot be told apart.
+    traffic = f.get('traffic')
+    if traffic == 'bots':
         qs = qs.filter(is_human=False)
-    elif f.get('traffic') != 'all':
-        qs = qs.exclude(is_human=False)
+    elif traffic == 'unverified':
+        qs = qs.filter(is_human__isnull=True)
+    elif traffic != 'all':
+        qs = qs.filter(is_human=True)
     if f.get('device'):
         qs = qs.filter(device=f['device'])
     if f.get('country'):
@@ -206,7 +210,7 @@ def online(now=None):
     since = now - timedelta(minutes=ONLINE_MINUTES)
     present = Presence.objects.filter(last_seen__gte=since)
     ids = set(present.values_list('visitor', flat=True))
-    ids |= set(PageView.objects.filter(created_at__gte=since).exclude(is_human=False).values_list('visitor', flat=True))
+    ids |= set(PageView.objects.filter(created_at__gte=since, is_human=True).values_list('visitor', flat=True))
     pages = (present.values('path').annotate(n=Count('visitor')).order_by('-n')[:10])
     devices = dict(present.values_list('device').annotate(n=Count('visitor')))
     return {'count': len(ids), 'pages': list(pages), 'devices': devices}
