@@ -67,7 +67,7 @@ def _dashboard(request):
         'device': list(PageView.Device.choices),
         'kind': list(PageView.Kind.choices),
         'lang': [('ru', 'Русский'), ('en', 'English')],
-        'traffic': [('all', _('People and bots')), ('bots', _('Bots only'))],
+        'traffic': [('all', _('Everything')), ('bots', _('Bots only')), ('unverified', _('Old, not checked (before the bot filter)'))],
         'visitor': [('new', _('New visitors')), ('returning', _('Returning visitors'))],
         'member': [('yes', _('Signed in')), ('no', _('Guests'))],
         'country': sorted(((c, report.country_name(c)) for c in recent.exclude(country='')
