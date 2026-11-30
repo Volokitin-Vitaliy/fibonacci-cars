@@ -32,7 +32,9 @@ def _car_id(value):
 def ping(request):
     if _same_site(request) and not tracking.is_bot(request) and tracking.should_count_user(request):
         try:
-            Presence.objects.update_or_create(visitor=tracking.visitor_id(request), defaults={
+            visitor = tracking.visitor_id(request)
+            tracking.confirm_human(visitor)
+            Presence.objects.update_or_create(visitor=visitor, defaults={
                 'last_seen': timezone.now(), 'path': request.POST.get('path', '')[:300],
                 'car_id': _car_id(request.POST.get('car', '')),
                 'device': tracking.parse_agent(request.META.get('HTTP_USER_AGENT', ''))[0],
@@ -51,6 +53,7 @@ def event(request):
     if _same_site(request) and kind in Event.CONTACTS and car_id:
         try:
             tracking.record_event(request, kind, car_id)
+            tracking.confirm_human(tracking.visitor_id(request))
         except Exception:
             logger.exception('Analytics: event not recorded')
     return HttpResponse(status=204)
