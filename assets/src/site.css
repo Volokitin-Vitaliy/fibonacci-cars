@@ -293,7 +293,10 @@ fieldset { min-width: 0; }
     .auto-translated summary::-webkit-details-marker { display: none; }
     .auto-translated summary:hover { color: #d4d4d4; }
     .auto-translated[open] summary span { text-decoration: none; }
-    .thumb.is-active { outline: 2px solid var(--accent); outline-offset: 2px; opacity: 1; }
+    /* the frame is drawn inside the thumbnail: an outline outside was cut off by the strip's edge */
+    .thumb { position: relative; }
+    .thumb.is-active { opacity: 1; }
+    .thumb.is-active::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--accent); pointer-events: none; }
     /* Fullscreen viewer */
     .lb { position: fixed; inset: 0; z-index: 90; background: #000; display: flex; flex-direction: column; touch-action: none; user-select: none; -webkit-user-select: none; animation: lbIn .2s ease-out; }
     .lb[hidden] { display: none; }
