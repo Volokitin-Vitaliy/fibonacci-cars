@@ -1,0 +1,8 @@
+{% load i18n %}{% blocktrans with name=user.first_name %}Hello {{ name }},{% endblocktrans %}
+
+{% trans 'Someone (hopefully you) asked to reset the password of your FIBONACCI account. Press the button to set a new one:' %}
+{{ link }}
+
+{% trans 'The link works for 2 hours and only once. If you did not ask for it, just ignore this email: your password stays the same.' %}
+
+FIBONACCI

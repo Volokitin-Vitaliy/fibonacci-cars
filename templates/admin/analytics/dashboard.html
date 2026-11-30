@@ -77,7 +77,7 @@
     {% for k, v in keep_period %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
     {% for key, label, options in filter_fields %}
     <select name="{{ key }}" class="an-select" aria-label="{{ label }}">
-        <option value="">{{ label }}: {% trans 'all' %}</option>
+        <option value="">{{ label }}: {% if key == 'traffic' %}{% trans 'people only' %}{% else %}{% trans 'all' %}{% endif %}</option>
         {% for value, text in options %}
         <option value="{{ value }}" {% for fk, fv in filters.items %}{% if fk == key and fv == value %}selected{% endif %}{% endfor %}>{{ text }}</option>
         {% endfor %}
@@ -106,6 +106,8 @@
         {% endcomponent %}
     {% endfor %}
 </div>
+
+{% if bots.visitors %}<p class="an-muted mb-6">🤖 {% blocktrans with v=bots.visitors p=bots.pageviews %}Bots and scripts posing as browsers in this period: {{ v }} visitors, {{ p }} page views. They are not counted above (filter “Traffic” shows them).{% endblocktrans %}</p>{% endif %}
 
 {% trans 'Visitors and page views' as t_chart %}
 {% component "unfold/components/card.html" with title=t_chart class="mb-6" %}
@@ -218,7 +220,7 @@
     </div>
 {% endcomponent %}
 
-<p class="an-muted mb-10">{% blocktrans %}Visitors are counted without cookies: one person = one device and network. Your own visits as staff are not counted. Countries: IP database by DB-IP (db-ip.com).{% endblocktrans %}</p>
+<p class="an-muted mb-10">{% blocktrans %}Visitors are counted without cookies: one person = one device and network. Only real browsers are counted (the page's script reported back); your own visits as staff are not counted. Countries: IP database by DB-IP (db-ip.com).{% endblocktrans %}</p>
 
 {% if period.key != 'realtime' %}
 <script>

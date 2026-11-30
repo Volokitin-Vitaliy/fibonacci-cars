@@ -119,8 +119,8 @@ server {
         expires 30d;
     }
 
-    # Login, sign-up and email confirmation pages, on the site and in the admin.
-    location ~ /(login|register|verify)/ {
+    # Login, sign-up, email confirmation and password reset pages, on the site and in the admin.
+    location ~ /(login|register|verify|password)/ {
         limit_req zone=auth burst=10 nodelay;
         set $django http://web:8000;
         proxy_pass $django;

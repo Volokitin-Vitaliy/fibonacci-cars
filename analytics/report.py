@@ -12,7 +12,7 @@ from .models import Event, PageView, Presence
 
 ONLINE_MINUTES = 2
 PERIODS = ('realtime', 'hour', 'today', 'yesterday', '7d', '30d', 'month', 'year', 'custom')
-FILTERS = ('device', 'country', 'source', 'lang', 'kind', 'visitor', 'member', 'make')
+FILTERS = ('traffic', 'device', 'country', 'source', 'lang', 'kind', 'visitor', 'member', 'make')
 
 
 def _local_midnight(day):
@@ -129,6 +129,11 @@ class Period:
 def filter_views(qs, filters, start, end):
     f = filters
     firsts = PageView.objects.filter(is_new=True, created_at__gte=start, created_at__lt=end).values('visitor')
+    # People only by default: bots posing as browsers never run the page's script.
+    if f.get('traffic') == 'bots':
+        qs = qs.filter(is_human=False)
+    elif f.get('traffic') != 'all':
+        qs = qs.exclude(is_human=False)
     if f.get('device'):
         qs = qs.filter(device=f['device'])
     if f.get('country'):
@@ -201,7 +206,7 @@ def online(now=None):
     since = now - timedelta(minutes=ONLINE_MINUTES)
     present = Presence.objects.filter(last_seen__gte=since)
     ids = set(present.values_list('visitor', flat=True))
-    ids |= set(PageView.objects.filter(created_at__gte=since).values_list('visitor', flat=True))
+    ids |= set(PageView.objects.filter(created_at__gte=since).exclude(is_human=False).values_list('visitor', flat=True))
     pages = (present.values('path').annotate(n=Count('visitor')).order_by('-n')[:10])
     devices = dict(present.values_list('device').annotate(n=Count('visitor')))
     return {'count': len(ids), 'pages': list(pages), 'devices': devices}
@@ -328,3 +333,9 @@ def months(year, filters):
                        'new': new.get(month, 0), 'pageviews': r.get('pageviews', 0),
                        'car_views': r.get('car_views', 0), 'contacts': contacts.get(month, 0)})
     return result
+
+
+def bots(start, end):
+    """Visits by scripts posing as browsers (their pages never reported back)."""
+    qs = PageView.objects.filter(created_at__gte=start, created_at__lt=end, is_human=False)
+    return {'visitors': qs.values('visitor').distinct().count(), 'pageviews': qs.count()}

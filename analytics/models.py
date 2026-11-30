@@ -26,6 +26,9 @@ class PageView(models.Model):
     visitor = models.CharField(max_length=16, db_index=True)
     is_new = models.BooleanField(default=False)          # the visitor's first page ever
     is_member = models.BooleanField(default=False)       # signed in
+    # A real browser: the page's script reported back (ping or contact click). Bots that
+    # pretend to be a browser do not run it. None = recorded before this check existed.
+    is_human = models.BooleanField(null=True, default=None, db_index=True)
     path = models.CharField(max_length=300)
     kind = models.CharField(max_length=10, choices=Kind.choices, db_index=True)
     car = models.ForeignKey('cars.Car', null=True, blank=True, on_delete=models.SET_NULL,

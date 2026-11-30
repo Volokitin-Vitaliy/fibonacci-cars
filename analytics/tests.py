@@ -199,3 +199,24 @@ class DashboardTests(TestCase):
         user = CustomUser.objects.create_user('u@example.com', 'U', 'S', 'User-pass-12345')
         self.client.force_login(user)
         self.assertEqual(self.client.get(reverse('admin_analytics')).status_code, 302)
+
+
+class HumanCheckTests(TestCase):
+    def test_only_browsers_that_run_the_page_script_are_counted(self):
+        car = make_car()
+        self.client.get('/ru/', HTTP_USER_AGENT=DESKTOP, HTTP_X_REAL_IP='1.1.1.1')          # a scraper: no ping
+        self.client.get('/ru/', HTTP_USER_AGENT=IPHONE, HTTP_X_REAL_IP='2.2.2.2')           # a person
+        self.client.post(reverse('analytics_ping'), {'path': '/ru/'}, HTTP_USER_AGENT=IPHONE,
+                         HTTP_X_REAL_IP='2.2.2.2', HTTP_SEC_FETCH_SITE='same-origin')
+        self.assertEqual(sorted(PageView.objects.values_list('is_human', flat=True)), [False, True])
+        period = report.Period({'period': 'today'})
+        self.assertEqual(report.totals(period.start, period.end, {})['visitors'], 1)
+        self.assertEqual(report.totals(period.start, period.end, {'traffic': 'all'})['visitors'], 2)
+        self.assertEqual(report.totals(period.start, period.end, {'traffic': 'bots'})['visitors'], 1)
+        self.assertEqual(report.bots(period.start, period.end)['visitors'], 1)
+        self.assertEqual(car.pk, car.pk)
+
+    def test_old_rows_without_the_check_still_count(self):
+        PageView.objects.create(created_at=timezone.now(), visitor='old', path='/', kind='home')  # is_human None
+        period = report.Period({'period': 'today'})
+        self.assertEqual(report.totals(period.start, period.end, {})['visitors'], 1)

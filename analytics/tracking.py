@@ -185,7 +185,7 @@ def record_pageview(request):
     PageView.objects.create(
         created_at=timezone.now(), visitor=visitor,
         is_new=not PageView.objects.filter(visitor=visitor).exists(),
-        is_member=bool(user and user.is_authenticated), path=request.path[:300], kind=kind,
+        is_member=bool(user and user.is_authenticated), is_human=False, path=request.path[:300], kind=kind,
         car_id=car_id, lang=(getattr(request, 'LANGUAGE_CODE', '') or '')[:2], device=device,
         browser=browser, os=os_name, country=country_for(request), source=source, referrer=referrer)
 
@@ -200,3 +200,11 @@ def record_event(request, kind, car_id=None):
                              country=country_for(request))
     except Exception:
         logger.exception('Analytics: event not recorded')
+
+
+def confirm_human(visitor):
+    """The page's script reported back: this visitor's recent pages were opened by a person."""
+    from datetime import timedelta
+    from .models import PageView
+    PageView.objects.filter(visitor=visitor, is_human=False,
+                            created_at__gte=timezone.now() - timedelta(hours=6)).update(is_human=True)

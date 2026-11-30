@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: FIBONACCI VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-28 18:26+0000\n"
+"POT-Creation-Date: 2026-11-30 12:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -586,6 +586,9 @@ msgstr "на сайте сейчас"
 msgid "Show"
 msgstr "Показать"
 
+msgid "people only"
+msgstr "только люди"
+
 msgid "all"
 msgstr "все"
 
@@ -653,6 +656,14 @@ msgid "Vehicle views"
 msgstr "Просмотры автомобилей"
 
 #, python-format
+msgid ""
+"Bots and scripts posing as browsers in this period: %(v)s visitors, %(p)s page views. They are "
+"not counted above (filter “Traffic” shows them)."
+msgstr ""
+"Боты и скрипты, притворяющиеся браузером, за этот период: %(v)s посетителей, %(p)s просмотров. "
+"Выше они не учитываются (показать — фильтр «Трафик»)."
+
+#, python-format
 msgid "Show all %(n)s"
 msgstr "Показать все %(n)s"
 
@@ -661,11 +672,13 @@ msgid "By month, %(y)s"
 msgstr "По месяцам, %(y)s"
 
 msgid ""
-"Visitors are counted without cookies: one person = one device and network. Your own visits as "
-"staff are not counted. Countries: IP database by DB-IP (db-ip.com)."
+"Visitors are counted without cookies: one person = one device and network. Only real browsers are"
+" counted (the page's script reported back); your own visits as staff are not counted. Countries: "
+"IP database by DB-IP (db-ip.com)."
 msgstr ""
-"Посетители считаются без cookie: один человек = одно устройство и сеть. Ваши собственные визиты "
-"(сотрудники) не учитываются. Страны: база IP-адресов DB-IP (db-ip.com)."
+"Посетители считаются без cookie: один человек = одно устройство и сеть. Учитываются только "
+"настоящие браузеры (код страницы отозвался); ваши собственные визиты (сотрудники) не учитываются."
+" Страны: база IP-адресов DB-IP (db-ip.com)."
 
 msgid "Dashboard"
 msgstr "Обзор"
@@ -812,6 +825,32 @@ msgstr "Чтобы использовать %(new_email)s для аккаунт�
 msgid "Confirm your new email for FIBONACCI"
 msgstr "Подтвердите новую почту для FIBONACCI"
 
+msgid "Set a new password for your FIBONACCI account."
+msgstr "Задайте новый пароль для аккаунта FIBONACCI."
+
+msgid "New password"
+msgstr "Новый пароль"
+
+msgid ""
+"Someone (hopefully you) asked to reset the password of your FIBONACCI account. Press the button "
+"to set a new one:"
+msgstr ""
+"Кто-то (надеемся, вы) запросил сброс пароля аккаунта FIBONACCI. Нажмите кнопку, чтобы задать "
+"новый:"
+
+msgid "Set a new password"
+msgstr "Задать новый пароль"
+
+msgid ""
+"The link works for 2 hours and only once. If you did not ask for it, just ignore this email: your"
+" password stays the same."
+msgstr ""
+"Ссылка действует 2 часа и только один раз. Если вы не запрашивали сброс, просто проигнорируйте "
+"это письмо — пароль останется прежним."
+
+msgid "Reset your FIBONACCI password"
+msgstr "Сброс пароля FIBONACCI"
+
 msgid "Please confirm your email address to activate your FIBONACCI account:"
 msgstr "Подтвердите адрес электронной почты, чтобы активировать аккаунт FIBONACCI:"
 
@@ -840,6 +879,9 @@ msgstr "Управляйте объявлениями и избранным."
 msgid "Incorrect email or password."
 msgstr "Неверный email или пароль."
 
+msgid "Forgot your password?"
+msgstr "Забыли пароль?"
+
 msgid "No account yet?"
 msgstr "Ещё нет аккаунта?"
 
@@ -858,6 +900,51 @@ msgid ""
 msgstr ""
 "Почта ещё не подтверждена. Откройте ссылку, которую мы отправили на %(email)s (проверьте и "
 "«Спам»). Новую ссылку можно получить раз в минуту."
+
+msgid "Enter the email you signed up with and we will send you a link to set a new password."
+msgstr "Введите email, с которым вы регистрировались, и мы пришлём ссылку для нового пароля."
+
+msgid "Send the link"
+msgstr "Отправить ссылку"
+
+msgid "Back to log in"
+msgstr "Вернуться ко входу"
+
+msgid "Save the new password"
+msgstr "Сохранить новый пароль"
+
+#, python-format
+msgid "Set a new password for <span class=\"text-white\">%(email)s</span>."
+msgstr "Задайте новый пароль для <span class=\"text-white\">%(email)s</span>."
+
+msgid "The link does not work"
+msgstr "Ссылка не работает"
+
+msgid "It has expired or was already used. Ask for a new one, it takes a minute."
+msgstr "Срок её действия истёк или она уже использована. Запросите новую — это займёт минуту."
+
+msgid "Get a new link"
+msgstr "Получить новую ссылку"
+
+msgid "Check your email"
+msgstr "Проверьте почту"
+
+msgid "If an account with this email exists, we have sent it a link to set a new password."
+msgstr "Если аккаунт с этим email существует, мы отправили на него ссылку для нового пароля."
+
+msgid "The link works for 2 hours. No email? Check the spam folder or try again in a minute."
+msgstr "Ссылка действует 2 часа. Нет письма? Проверьте папку «Спам» или попробуйте снова через минуту."
+
+msgid "Send again"
+msgstr "Отправить ещё раз"
+
+#, python-format
+msgid ""
+"If an account with <span class=\"text-white\">%(email)s</span> exists, we have sent it a link to "
+"set a new password."
+msgstr ""
+"Если аккаунт <span class=\"text-white\">%(email)s</span> существует, мы отправили на него ссылку "
+"для нового пароля."
 
 msgid "Sell your vehicle and save the ones you like."
 msgstr "Продавайте свой автомобиль и сохраняйте понравившиеся."
@@ -898,6 +985,12 @@ msgstr ""
 "Мы отправили ссылку на <span class=\"text-white\">%(email)s</span>. Откройте её, чтобы "
 "активировать аккаунт."
 
+msgid "People and bots"
+msgstr "Люди и боты"
+
+msgid "Bots only"
+msgstr "Только боты"
+
 msgid "New visitors"
 msgstr "Новые посетители"
 
@@ -912,6 +1005,9 @@ msgstr "Гости"
 
 msgid "Direct"
 msgstr "Прямые заходы"
+
+msgid "Traffic"
+msgstr "Трафик"
 
 msgid "Device"
 msgstr "Устройство"
@@ -1761,4 +1857,7 @@ msgstr ""
 
 msgid "Your details have been saved."
 msgstr "Данные сохранены."
+
+msgid "Your new password is saved. You are logged in."
+msgstr "Новый пароль сохранён. Вы вошли в аккаунт."
 

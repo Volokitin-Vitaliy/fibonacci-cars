@@ -67,6 +67,7 @@ def _dashboard(request):
         'device': list(PageView.Device.choices),
         'kind': list(PageView.Kind.choices),
         'lang': [('ru', 'Русский'), ('en', 'English')],
+        'traffic': [('all', _('People and bots')), ('bots', _('Bots only'))],
         'visitor': [('new', _('New visitors')), ('returning', _('Returning visitors'))],
         'member': [('yes', _('Signed in')), ('no', _('Guests'))],
         'country': sorted(((c, report.country_name(c)) for c in recent.exclude(country='')
@@ -75,7 +76,7 @@ def _dashboard(request):
                                                  .annotate(n=Count('id')).order_by('-n').values_list('source', flat=True)[:40]],
         'make': list(Make.objects.filter(cars__isnull=False).distinct().order_by('name').values_list('slug', 'name')),
     }
-    filter_labels = {'device': _('Device'), 'country': _('Country'), 'source': _('Source'), 'lang': _('Language'),
+    filter_labels = {'traffic': _('Traffic'), 'device': _('Device'), 'country': _('Country'), 'source': _('Source'), 'lang': _('Language'),
                      'kind': _('Page'), 'visitor': _('Visitors'), 'member': _('Account'), 'make': _('Make')}
     active_filters = []
     for key, value in filters.items():
@@ -105,6 +106,7 @@ def _dashboard(request):
             ('7d', _('7 days')), ('30d', _('30 days')), ('month', _('Month')), ('year', _('Year')),
             ('custom', _('Dates')))],
         'online': report.online(),
+        'bots': report.bots(period.start, period.end),
         'kpis': [
             _kpi(_('Visitors'), 'visitors', t, before, hint=_('Different people (by device and network)')),
             _kpi(_('New visitors'), 'new', t, before, hint=_('Opened the site for the first time')),
