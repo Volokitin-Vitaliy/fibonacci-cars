@@ -63,3 +63,18 @@ def email_change_from_link(token):
     if user.email != data.get('old'):
         return None
     return user, data['new']
+
+
+# ---- Forgotten password: a one-time link by email ----
+RESET_INTERVAL = 60  # seconds between reset emails for one account
+
+
+def send_reset_link(request, user):
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)   # stops working once the password changes
+    link = request.build_absolute_uri(reverse('users:password_reset_confirm', args=[uid, token]))
+    mail.send('users/email/reset', [user.email], user.language, {'user': user, 'link': link})
+
+
+def may_send_reset(user):
+    return cache.add(f'password-reset:{user.pk}', 1, RESET_INTERVAL)

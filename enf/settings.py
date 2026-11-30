@@ -190,6 +190,9 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 AUTH_USER_MODEL = 'users.CustomUser'
+# Password reset links work for 2 hours (and only until the password is changed).
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 2
+
 AUTHENTICATION_BACKENDS = [
     'axes.backends.AxesStandaloneBackend',  # must be first
     'django.contrib.auth.backends.ModelBackend',

@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth import logout as auth_logout
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import SetPasswordForm
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect, render
 from django.utils.translation import get_language
@@ -128,3 +129,48 @@ def account(request):
             messages.success(request, _('Your details have been saved.'))
         return redirect('users:account')
     return render(request, 'users/account.html', {'form': form, 'section': 'account'})
+
+
+def password_reset(request):
+    """Forgot password: enter the email, get a link. The same answer whether or not the
+    address is registered, so nobody can find out who has an account."""
+    from django import forms
+
+    class EmailForm(forms.Form):
+        email = forms.EmailField(label=_('Email'), max_length=254)
+
+    form = EmailForm(request.POST or None, initial={'email': request.GET.get('email', '')})
+    if request.method == 'POST' and form.is_valid() and captcha.check(request, form):
+        user = User.objects.filter(email__iexact=form.cleaned_data['email']).first()
+        if user and verification.may_send_reset(user):
+            verification.send_reset_link(request, user)
+        request.session['reset_email'] = form.cleaned_data['email']
+        return redirect('users:password_reset_sent')
+    return render(request, 'users/password_reset.html', {'form': form})
+
+
+def password_reset_sent(request):
+    return render(request, 'users/password_reset_sent.html', {'email': request.session.get('reset_email', '')})
+
+
+def password_reset_confirm(request, uidb64, token):
+    user = verification.user_from_link(uidb64, token)
+    if user is None:
+        return render(request, 'users/password_reset_failed.html', status=400)
+    form = SetPasswordForm(user, request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        form.save()   # other sessions of this account are signed out by the password change
+        # The link came by email, so the address is confirmed; a lockout from wrong passwords is lifted.
+        if not user.email_verified or not user.is_active:
+            user.email_verified = user.is_active = True
+            user.save(update_fields=['email_verified', 'is_active'])
+        try:
+            from axes.utils import reset as axes_reset
+            axes_reset(username=user.email)
+        except Exception:
+            pass
+        request.session.pop('reset_email', None)
+        login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+        messages.success(request, _('Your new password is saved. You are logged in.'))
+        return redirect('cars:my_cars')
+    return render(request, 'users/password_reset_confirm.html', {'form': form, 'email': user.email})

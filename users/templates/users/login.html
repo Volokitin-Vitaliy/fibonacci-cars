@@ -14,9 +14,10 @@
             {% if form.link_sent %}{% blocktrans with email=form.unverified_email %}Your email is not confirmed yet. We have just sent a new link to {{ email }} — open it and you are in. Check the Spam folder too.{% endblocktrans %}
             {% else %}{% blocktrans with email=form.unverified_email %}Your email is not confirmed yet. Open the link we sent to {{ email }} (check the Spam folder too). A new link can be sent once a minute.{% endblocktrans %}{% endif %}
         </div>
-        {% elif form.non_field_errors %}<div class="rounded-xl border border-red-900 text-red-300 px-4 py-3 text-sm">{% if 'locked' in form.non_field_errors.as_text %}{{ form.non_field_errors.0 }}{% else %}{% trans 'Incorrect email or password.' %}{% endif %}</div>{% endif %}
+        {% elif form.non_field_errors %}<div class="rounded-xl border border-red-900 text-red-300 px-4 py-3 text-sm">{% if 'locked' in form.non_field_errors.as_text %}{{ form.non_field_errors.0 }}{% else %}{% trans 'Incorrect email or password.' %} <a href="{% url 'users:password_reset' %}" class="underline">{% trans 'Forgot your password?' %}</a>{% endif %}</div>{% endif %}
         {% include "includes/field.html" with field=form.username %}
         {% include "includes/field.html" with field=form.password %}
+        <div class="-mt-2 text-right"><a href="{% url 'users:password_reset' %}" class="text-sm text-neutral-400 underline underline-offset-4 hover:text-white">{% trans 'Forgot your password?' %}</a></div>
         <button type="submit" class="btn btn-primary w-full">{% trans 'Log in' %}</button>
     </form>
     <p class="text-sm text-neutral-400 mt-8 text-center">{% trans 'No account yet?' %} <a href="{% url 'users:register' %}" class="text-white underline">{% trans 'Create an account' %}</a></p>
