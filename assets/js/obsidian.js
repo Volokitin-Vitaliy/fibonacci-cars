@@ -144,21 +144,25 @@
     }, { threshold: 0.4 });
   }
 
-  /* ---- Section bar: highlights where you are, shows how far you have read ---- */
+  /* ---- Sections: the rail (computers) and the jump button (phones) follow the page ---- */
   var nav = root.querySelector('[data-ob-nav]');
   if (nav) {
-    var links = nav.querySelectorAll('[data-ob-nav-link]'), inner = nav.querySelector('.ob-nav-inner');
-    var progress = nav.querySelector('[data-ob-progress]');
-    var sections = Array.prototype.map.call(links, function (a) { return document.getElementById(a.dataset.obNavLink); }).filter(Boolean);
+    var navLinks = root.querySelectorAll('[data-ob-nav-link]');
+    var order = Array.prototype.map.call(nav.querySelectorAll('[data-ob-nav-link]'), function (a) { return a.dataset.obNavLink; });
+    var progress = nav.querySelector('[data-ob-progress]'), ring = root.querySelector('[data-ob-ring]');
+    var jumpBtn = root.querySelector('[data-ob-jump-btn]'), jumpList = root.querySelector('[data-ob-jump-list]');
+    var jumpLabel = root.querySelector('[data-ob-jump-label]');
+    var sections = order.map(function (id) { return document.getElementById(id); }).filter(Boolean);
     function mark(id) {
-      links.forEach(function (a) {
-        var on = a.dataset.obNavLink === id;
-        if (on && !a.classList.contains('is-on')) {
-          var left = a.offsetLeft - (inner.clientWidth - a.offsetWidth) / 2;
-          inner.scrollTo({ left: left, behavior: reduce ? 'auto' : 'smooth' });
-        }
-        a.classList.toggle('is-on', on);
+      var idx = order.indexOf(id);
+      navLinks.forEach(function (a) {
+        var k = order.indexOf(a.dataset.obNavLink);
+        a.classList.toggle('is-on', k === idx);
+        a.classList.toggle('is-done', k < idx);
+        if (k === idx) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
       });
+      var current = nav.querySelector('[data-ob-nav-link="' + id + '"] .ob-rail-label');
+      if (jumpLabel && current) jumpLabel.textContent = current.textContent;
     }
     onView(sections, function (s) { mark(s.id); }, { rootMargin: '-40% 0px -55% 0px', repeat: true });
     var ticking = false;
@@ -166,14 +170,28 @@
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(function () {
-        var h = document.documentElement.scrollHeight - innerHeight;
-        progress.style.transform = 'scaleX(' + (h > 0 ? Math.min(scrollY / h, 1) : 0).toFixed(4) + ')';
+        var h = document.documentElement.scrollHeight - innerHeight, p = h > 0 ? Math.min(scrollY / h, 1) : 0;
+        if (progress) progress.style.transform = 'scaleY(' + p.toFixed(4) + ')';
+        if (ring) ring.style.strokeDashoffset = (97.4 * (1 - p)).toFixed(2);
         ticking = false;
       });
     }
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+    if (jumpBtn && jumpList) {
+      function setOpen(open) { jumpList.hidden = !open; jumpBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+      jumpBtn.addEventListener('click', function () { setOpen(jumpList.hidden); });
+      jumpList.addEventListener('click', function (e) { if (e.target.closest('a')) setOpen(false); });
+      document.addEventListener('click', function (e) { if (!e.target.closest('[data-ob-jump]')) setOpen(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    }
   }
+
+  /* ---- After the hero: the section rail / button appear ---- */
+  var heroBox = root.querySelector('.ob-hero');
+  if (heroBox) new IntersectionObserver(function (entries) {
+    root.classList.toggle('is-past-hero', !entries[0].isIntersecting);
+  }, { threshold: 0.15 }).observe(heroBox);
 
   /* ---- Floating "Invest": after the hero, not while the form or the closing is on screen ---- */
   var fab = root.querySelector('[data-ob-fab]');
@@ -196,4 +214,79 @@
     }, { threshold: 0.05 });
     [heroEl, invest, closing].forEach(function (el) { if (el) io.observe(el); });
   }
+})();
+
+/* Hero starfield: a few hundred quiet stars that twinkle and drift very slowly.
+   Drawn on one canvas, paused when the hero is off screen; a still sky with "reduce motion". */
+(function () {
+  var canvas = document.querySelector('[data-ob-stars]');
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var stars = [], w = 0, h = 0, dpr = 1, running = false, visible = true, raf = 0;
+
+  function build() {
+    var rect = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = rect.width; h = rect.height;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var count = Math.round(Math.min(320, Math.max(110, w * h / 4200)));
+    stars = [];
+    for (var i = 0; i < count; i++) {
+      var depth = Math.random();
+      stars.push({
+        x: Math.random() * w, y: Math.random() * h,
+        r: depth > .97 ? 1.3 + Math.random() * .6 : .35 + depth * .8,
+        a: .25 + depth * .6,
+        speed: .4 + Math.random() * 1.6, phase: Math.random() * 6.28,
+        drift: (.4 + depth) * 3,  // px per second, nearer stars move a bit faster
+        tint: Math.random() < .18 ? '205,215,255' : '255,255,255'
+      });
+    }
+  }
+
+  function draw(t) {
+    ctx.clearRect(0, 0, w, h);
+    var s = t / 1000;
+    for (var i = 0; i < stars.length; i++) {
+      var st = stars[i];
+      var x = reduce ? st.x : (st.x - s * st.drift) % w; if (x < 0) x += w;
+      var tw = reduce ? 1 : .55 + .45 * Math.sin(s * st.speed + st.phase);
+      ctx.globalAlpha = st.a * tw;
+      ctx.fillStyle = 'rgb(' + st.tint + ')';
+      ctx.beginPath(); ctx.arc(x, st.y, st.r, 0, 6.2832); ctx.fill();
+      if (st.r > 1.2) {  // the few brightest get a faint glow
+        ctx.globalAlpha = st.a * tw * .18;
+        ctx.beginPath(); ctx.arc(x, st.y, st.r * 3.2, 0, 6.2832); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function loop(t) { draw(t); raf = running ? requestAnimationFrame(loop) : 0; }
+  function update() {
+    var go = visible && !document.hidden && !reduce;
+    if (go && !running) { running = true; raf = requestAnimationFrame(loop); }
+    else if (!go) { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+  }
+
+  build(); draw(performance.now());
+  if (reduce) {
+    window.addEventListener('resize', function () { build(); draw(0); });
+    return;
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; update(); }).observe(canvas);
+  }
+  document.addEventListener('visibilitychange', update);
+  var lastW = window.innerWidth, timer;
+  window.addEventListener('resize', function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      if (Math.abs(window.innerWidth - lastW) < 2 && Math.abs(canvas.getBoundingClientRect().height - h) < 120) return;  // phone toolbar show/hide
+      lastW = window.innerWidth; build(); draw(performance.now());
+    }, 150);
+  });
+  update();
 })();
