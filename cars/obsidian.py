@@ -344,5 +344,42 @@ CONTENT = {
 }
 
 
+# Labels of the interactive parts (suit read-out in the story, section bar, timeline).
+UI = {
+    'en': {
+        'hud_title': 'Suit telemetry', 'pulse': 'Heart rate', 'hands': 'Hands', 'outside': 'Outside',
+        'oxygen': 'O₂ margin', 'bpm': 'bpm', 'min': 'min', 'ok': 'Nominal', 'adjusting': 'Adjusting',
+        'here': 'We are here', 'systems_hint': 'Tap a system to see where it works',
+        'nav': [('story', 'Story'), ('problem', 'Problem'), ('solution', 'Solution'), ('concept', 'Concept'),
+                ('reality', 'Reality'), ('markets', 'Markets'), ('roadmap', 'Roadmap'), ('ask', 'The ask'),
+                ('invest', 'Invest')],
+    },
+    'ru': {
+        'hud_title': 'Телеметрия костюма', 'pulse': 'Пульс', 'hands': 'Руки', 'outside': 'Снаружи',
+        'oxygen': 'Запас O₂', 'bpm': 'уд', 'min': 'мин', 'ok': 'Норма', 'adjusting': 'Корректирует',
+        'here': 'Мы здесь', 'systems_hint': 'Нажмите на систему, чтобы увидеть, где она работает',
+        'nav': [('story', 'История'), ('problem', 'Проблема'), ('solution', 'Решение'), ('concept', 'Концепт'),
+                ('reality', 'Реальность'), ('markets', 'Рынки'), ('roadmap', 'Сроки'), ('ask', 'Запрос'),
+                ('invest', 'Инвестировать')],
+    },
+}
+
+# What the suit reads during the story, one state per line (the last one is the ending).
+STORY_TELEMETRY = [
+    {'pulse': 74, 'hands': 32, 'outside': -63, 'oxygen': 40, 'state': 'ok'},
+    {'pulse': 92, 'hands': 30, 'outside': -63, 'oxygen': 40, 'state': 'ok'},
+    {'pulse': 121, 'hands': 24, 'outside': -66, 'oxygen': 50, 'state': 'adjusting'},
+    {'pulse': 78, 'hands': 33, 'outside': -66, 'oxygen': 50, 'state': 'ok'},
+]
+
+# Where each of the five systems sits on the concept render (percent of width / height).
+SYSTEM_SPOTS = [(50, 33), (36, 52), (50, 64), (43, 25), (50, 18)]
+
+
 def content(lang):
-    return CONTENT['ru'] if lang == 'ru' else CONTENT['en']
+    data = dict(CONTENT['ru'] if lang == 'ru' else CONTENT['en'])
+    data['ui'] = UI['ru'] if lang == 'ru' else UI['en']
+    lines = data['story'] + [data['story_end']]
+    data['story_states'] = list(zip(lines, STORY_TELEMETRY))
+    data['systems_spots'] = [(*system, spot) for system, spot in zip(data['systems'], SYSTEM_SPOTS)]
+    return data
