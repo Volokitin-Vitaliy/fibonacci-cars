@@ -1875,6 +1875,9 @@ class ObsidianPageTests(TestCase):
     """The investment-project page works in both languages but stays hidden for now."""
 
     def test_page_in_both_languages(self):
+        from django.utils import translation as django_translation
+        # Opening the /ru/ page leaves Russian active in this thread; later tests expect English.
+        self.addCleanup(django_translation.activate, settings.LANGUAGE_CODE)
         for url, text in (('/en/projects/obsidian/', 'Clothing that works like a spacesuit'),
                           ('/ru/projects/obsidian/', 'Одежда, которая работает как скафандр')):
             page = self.client.get(url, HTTP_USER_AGENT='Mozilla/5.0 (iPhone) Safari')
