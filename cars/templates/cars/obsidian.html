@@ -76,6 +76,21 @@
     </div>
 </section>
 
+{# Concept #}
+<section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.concept_eyebrow }}</p>
+    <h2 class="font-brand mt-3 text-2xl sm:text-4xl">{{ o.concept_title }}</h2>
+    <div class="mt-10 grid gap-4 sm:grid-cols-2">
+        {% for img, caption in o.concept_items %}
+        <figure class="overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d10]">
+            <img src="{% static 'img/obsidian/'|add:img %}" width="1400" height="1400" alt="{{ caption }}" loading="lazy" decoding="async" class="w-full h-auto">
+            <figcaption class="px-5 py-4 text-sm text-neutral-300">{{ caption }}</figcaption>
+        </figure>
+        {% endfor %}
+    </div>
+    <p class="mt-6 max-w-3xl text-sm text-neutral-500">{{ o.concept_note }}</p>
+</section>
+
 {# Reality check #}
 <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
     <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.reality_eyebrow }}</p>

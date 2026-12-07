@@ -51,6 +51,10 @@ CONTENT = {
             ('Logistics', 'Dozens of sizes and kits',
              'Every task and body type needs its own suit. On Mars or on a rig there is no warehouse.'),
         ],
+        'concept_eyebrow': 'Concept',
+        'concept_title': 'What it could look like',
+        'concept_items': [('concept-women.webp', 'Base layer · women’s cut'), ('concept-men.webp', 'Base layer · men’s cut')],
+        'concept_note': 'Concept visualisations, not photos of a working prototype. Version 1 starts as this base layer: textile sensors, zonal heating channels, impact zones and the Obsidian mark on the chest, back and shoes.',
         'solution_eyebrow': 'The solution',
         'solution_title': 'One garment. Five integrated systems.',
         'systems': [
@@ -185,6 +189,10 @@ CONTENT = {
             ('Логистика', 'Десятки размеров и комплектов',
              'Под каждую задачу и фигуру — свой костюм. На Марсе или на буровой склада нет.'),
         ],
+        'concept_eyebrow': 'Концепт',
+        'concept_title': 'Как это может выглядеть',
+        'concept_items': [('concept-women.webp', 'Базовый слой · женский крой'), ('concept-men.webp', 'Базовый слой · мужской крой')],
+        'concept_note': 'Концепт-визуализации, а не фото рабочего прототипа. Версия 1 начинается с такого базового слоя: текстильные датчики, каналы зонального обогрева, зоны защиты и знак Obsidian на груди, спине и обуви.',
         'solution_eyebrow': 'Решение',
         'solution_title': 'Одна одежда. Пять встроенных систем.',
         'systems': [
