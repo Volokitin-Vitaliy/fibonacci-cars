@@ -421,7 +421,6 @@ fieldset { min-width: 0; }
 .ob-hero { background: #030305; }
 /* nebula: soft cold light, a hint of blue and silver, very slowly shifting */
 .ob-space { background:
-    radial-gradient(ellipse 55% 45% at 50% 38%, rgba(190,205,230,.13), transparent 70%),
     radial-gradient(ellipse 40% 35% at 18% 22%, rgba(80,110,190,.16), transparent 70%),
     radial-gradient(ellipse 45% 40% at 85% 30%, rgba(120,130,170,.12), transparent 70%),
     radial-gradient(ellipse 70% 50% at 50% 110%, rgba(255,255,255,.06), transparent 70%);
@@ -432,12 +431,13 @@ fieldset { min-width: 0; }
 .ob-in { animation: ob-in .9s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes ob-in { from { opacity: 0; transform: translateY(14px); } }
 .ob-logo { position: relative; transform-style: preserve-3d; transition: transform .25s ease-out; animation: ob-logo-in 1.4s cubic-bezier(.2,.7,.2,1) both; }
-.ob-logo img { display: block; position: relative; filter: drop-shadow(0 0 22px rgba(210,220,240,.18)) drop-shadow(0 18px 40px rgba(0,0,0,.8)); }
+.ob-logo img { display: block; position: relative; filter: contrast(1.12) brightness(1.06);
+    -webkit-mask-image: linear-gradient(#000 84%, transparent 99%); mask-image: linear-gradient(#000 84%, transparent 99%); }
 @keyframes ob-logo-in { from { opacity: 0; transform: scale(.94); filter: blur(10px) brightness(.4); } }
-/* a soft halo breathing behind the logo */
-.ob-halo { position: absolute; left: 50%; top: 38%; width: 70%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 999px; pointer-events: none;
-    background: radial-gradient(circle, rgba(220,230,255,.20), rgba(150,165,200,.07) 45%, transparent 70%); filter: blur(10px); animation: ob-halo 7s ease-in-out infinite; }
-@keyframes ob-halo { 0%, 100% { opacity: .65; transform: translate(-50%, -50%) scale(.95); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); } }
+/* pure black behind the logo, so the metal stays as deep and contrasty as in the original artwork;
+   the space light lives around it, never under it */
+.ob-halo { position: absolute; left: 50%; top: 50%; width: 125%; height: 135%; transform: translate(-50%, -50%); pointer-events: none;
+    background: radial-gradient(closest-side, #000 55%, rgba(0,0,0,.85) 72%, transparent 100%); }
 /* the glint: one thin, soft line of light, slowly, then a long pause; over the metal only (overlay keeps black black) */
 .ob-glint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay;
     background: linear-gradient(110deg, transparent 44%, rgba(255,255,255,.55) 48%, #fff 50%, rgba(255,255,255,.55) 52%, transparent 56%) no-repeat;
@@ -445,7 +445,7 @@ fieldset { min-width: 0; }
     -webkit-mask-image: radial-gradient(ellipse 46% 44% at 50% 46%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 46% 44% at 50% 46%, #000 62%, transparent 100%); }
 @keyframes ob-glint { 0% { background-position: 130% 0; } 28%, 100% { background-position: -30% 0; } }
 /* and a tiny star flashes on the diamond's corner as the light leaves it */
-.ob-sparkle { position: absolute; left: 62.5%; top: 9.5%; width: 1.6rem; height: 1.6rem; margin: -.8rem 0 0 -.8rem; pointer-events: none; opacity: 0;
+.ob-sparkle { position: absolute; left: 57.4%; top: 11.2%; width: 1.6rem; height: 1.6rem; margin: -.8rem 0 0 -.8rem; pointer-events: none; opacity: 0;
     background: radial-gradient(circle, #fff 0 8%, transparent 9%), linear-gradient(90deg, transparent 47%, #fff 50%, transparent 53%), linear-gradient(0deg, transparent 47%, #fff 50%, transparent 53%);
     -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 70%); mask-image: radial-gradient(circle, #000 20%, transparent 70%);
     filter: drop-shadow(0 0 6px #fff); animation: ob-sparkle 9s ease-out 1.6s infinite; }
@@ -605,7 +605,7 @@ fieldset { min-width: 0; }
 .ob-float-mark { animation: ob-float 6s ease-in-out infinite; opacity: .9; }
 
 @media (prefers-reduced-motion: reduce) {
-    .ob-space, .ob-halo, .ob-sparkle, .ob-glint, .ob-logo, .ob-in, .ob-heart, .ob-here-dot, .ob-float-mark, .ob-spot::before, .ob-spot::after { animation: none !important; }
+    .ob-space, .ob-sparkle, .ob-glint, .ob-logo, .ob-in, .ob-heart, .ob-here-dot, .ob-float-mark, .ob-spot::before, .ob-spot::after { animation: none !important; }
     .ob-line { transition: none; }
     .ob-budget span, .ob-growth-bar span, .ob-timeline-line span { transition: none; transform: none !important; }
 }
