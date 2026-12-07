@@ -1,26 +1,29 @@
 {% extends "base.html" %}
+{% load static %}
 {% comment %}Obsidian investment project. Hidden page: no menu link, not in the sitemap, noindex (see cars/obsidian.py).{% endcomment %}
 {% block title %}{{ o.title }}{% endblock %}
 {% block meta_description %}{{ o.description }}{% endblock %}
 {% block og_title %}OBSIDIAN — {{ o.tagline }}{% endblock %}
 {% block og_description %}{{ o.description }}{% endblock %}
+{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'img/obsidian/og.jpg' %}{% endblock %}
+{% block twitter_card %}summary_large_image{% endblock %}
 {% block content %}
 <div class="obsidian">
 
 {# Hero #}
 <section class="relative overflow-hidden border-b border-white/5">
     <div class="absolute inset-0 pointer-events-none" aria-hidden="true"
-         style="background: radial-gradient(ellipse at 85% 20%, rgba(59,130,246,.35), transparent 55%), radial-gradient(ellipse at 70% 95%, rgba(34,211,238,.16), transparent 55%);"></div>
+         style="background: radial-gradient(ellipse at 50% 18%, rgba(255,255,255,.13), transparent 50%), radial-gradient(ellipse at 50% 100%, rgba(255,255,255,.05), transparent 60%);"></div>
     <div class="absolute inset-0 pointer-events-none" aria-hidden="true"
-         style="background-image: linear-gradient(rgba(96,165,250,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(96,165,250,.07) 1px, transparent 1px); background-size: 48px 48px; -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent); mask-image: linear-gradient(to bottom, #000 30%, transparent);"></div>
-    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
-        <p class="text-xs sm:text-sm uppercase tracking-[0.25em] text-[#60a5fa]">{{ o.eyebrow }}</p>
-        <h1 class="font-brand mt-4 text-5xl sm:text-7xl lg:text-8xl tracking-[0.08em]">OBSIDIAN</h1>
-        <p class="mt-6 max-w-2xl text-xl sm:text-2xl text-neutral-200">{{ o.tagline }}</p>
-        <ul class="mt-8 flex flex-wrap gap-2">
+         style="background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 48px 48px; -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent); mask-image: linear-gradient(to bottom, #000 30%, transparent);"></div>
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-20 sm:pt-16 sm:pb-28 text-center flex flex-col items-center">
+        <p class="text-xs sm:text-sm uppercase tracking-[0.35em] text-neutral-400">{{ o.eyebrow }}</p>
+        <h1 class="mt-6 w-full max-w-[34rem]"><img src="{% static 'img/obsidian/metal-lockup.webp' %}" width="1440" height="940" alt="OBSIDIAN" class="w-full h-auto" fetchpriority="high"></h1>
+        <p class="mt-4 max-w-2xl text-xl sm:text-2xl text-neutral-200 font-light">{{ o.tagline }}</p>
+        <ul class="mt-8 flex flex-wrap justify-center gap-2">
             {% for chip in o.chips %}<li class="px-3.5 py-1.5 rounded-full border border-white/15 text-sm text-neutral-300">{{ chip }}</li>{% endfor %}
         </ul>
-        <div class="mt-10 flex flex-wrap gap-3">
+        <div class="mt-10 flex flex-wrap justify-center gap-3">
             <a href="mailto:{{ email }}?subject={{ o.mail_subject|urlencode }}" class="btn btn-primary">{{ o.cta_contact }}</a>
             <a href="#story" class="btn btn-outline">{{ o.cta_more }} ↓</a>
         </div>
@@ -29,14 +32,14 @@
 </section>
 
 {# Story #}
-<section id="story" class="relative overflow-hidden bg-[#05070f] scroll-mt-16">
-    <div class="absolute -right-40 -top-40 w-[36rem] h-[36rem] rounded-full pointer-events-none border border-[#60a5fa]/30 shadow-[0_0_120px_rgba(59,130,246,.35)]" aria-hidden="true"
-         style="background: radial-gradient(circle at 40% 40%, rgba(96,165,250,.55), rgba(30,58,138,.45) 55%, rgba(5,7,15,0) 72%);"></div>
+<section id="story" class="relative overflow-hidden bg-black scroll-mt-16">
+    <div class="absolute -right-40 -top-40 w-[36rem] h-[36rem] rounded-full pointer-events-none border border-white/15 shadow-[0_0_120px_rgba(255,255,255,.06)]" aria-hidden="true"
+         style="background: radial-gradient(circle at 38% 36%, rgba(255,255,255,.22), rgba(70,72,78,.35) 50%, rgba(0,0,0,0) 72%);"></div>
     <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
-        <p class="text-xs sm:text-sm uppercase tracking-[0.25em] text-[#60a5fa]">{{ o.story_eyebrow }}</p>
+        <p class="text-xs sm:text-sm uppercase tracking-[0.3em] text-neutral-400">{{ o.story_eyebrow }}</p>
         <div class="mt-8 max-w-3xl space-y-6 font-brand text-xl sm:text-3xl leading-snug">
             {% for line in o.story %}<p>{{ line }}</p>{% endfor %}
-            <p class="text-[#60a5fa]">{{ o.story_end }}</p>
+            <p class="text-white">{{ o.story_end }}</p>
         </div>
         <p class="mt-10 max-w-2xl text-neutral-300 text-lg">{{ o.story_note }}</p>
     </div>
@@ -44,12 +47,12 @@
 
 {# Problem #}
 <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-    <p class="text-xs uppercase tracking-[0.25em] text-[#60a5fa]">{{ o.problem_eyebrow }}</p>
+    <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.problem_eyebrow }}</p>
     <h2 class="font-brand mt-3 text-2xl sm:text-4xl max-w-4xl leading-tight">{{ o.problem_title }}</h2>
     <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {% for label, title, text in o.problems %}
         <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-            <p class="text-xs uppercase tracking-widest text-[#60a5fa]">0{{ forloop.counter }} · {{ label }}</p>
+            <p class="text-xs uppercase tracking-widest text-[#b9bec5]">0{{ forloop.counter }} · {{ label }}</p>
             <h3 class="mt-3 font-semibold text-lg">{{ title }}</h3>
             <p class="mt-2 text-sm text-neutral-400 leading-relaxed">{{ text }}</p>
         </div>
@@ -60,7 +63,7 @@
 {# Solution #}
 <section class="border-y border-white/5 bg-white/[0.02]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <p class="text-xs uppercase tracking-[0.25em] text-[#60a5fa]">{{ o.solution_eyebrow }}</p>
+        <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.solution_eyebrow }}</p>
         <h2 class="font-brand mt-3 text-2xl sm:text-4xl">{{ o.solution_title }}</h2>
         <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {% for color, title, text in o.systems %}
@@ -75,18 +78,18 @@
 
 {# Reality check #}
 <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-    <p class="text-xs uppercase tracking-[0.25em] text-[#60a5fa]">{{ o.reality_eyebrow }}</p>
+    <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.reality_eyebrow }}</p>
     <h2 class="font-brand mt-3 text-2xl sm:text-4xl max-w-4xl leading-tight">{{ o.reality_title }}</h2>
     <div class="mt-10 overflow-x-auto">
         <table class="w-full min-w-[40rem] text-left text-sm">
-            <thead><tr class="border-b border-[#3b82f6]/60 text-neutral-300">
+            <thead><tr class="border-b border-white/25 text-neutral-300">
                 {% for h in o.reality_head %}<th class="py-3 pr-4 font-semibold">{{ h }}</th>{% endfor %}
             </tr></thead>
             <tbody>
             {% for tech, status, label, job in o.reality %}
             <tr class="border-b border-white/5">
                 <td class="py-3.5 pr-4 font-medium">{{ tech }}</td>
-                <td class="py-3.5 pr-4"><span class="inline-block rounded-full px-3 py-1 text-xs font-semibold {% if status == 'now' %}bg-cyan-400/15 text-cyan-300{% elif status == 'mid' %}bg-blue-500/15 text-blue-300{% else %}bg-neutral-500/20 text-neutral-300{% endif %}">{{ label }}</span></td>
+                <td class="py-3.5 pr-4"><span class="inline-block rounded-full px-3 py-1 text-xs font-semibold {% if status == 'now' %}bg-white text-black{% elif status == 'mid' %}bg-white/15 text-white{% else %}border border-white/20 text-neutral-400{% endif %}">{{ label }}</span></td>
                 <td class="py-3.5 text-neutral-400">{{ job }}</td>
             </tr>
             {% endfor %}
@@ -99,12 +102,12 @@
 {# First principles #}
 <section class="border-y border-white/5 bg-white/[0.02]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <p class="text-xs uppercase tracking-[0.25em] text-[#60a5fa]">{{ o.principles_eyebrow }}</p>
+        <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.principles_eyebrow }}</p>
         <h2 class="font-brand mt-3 text-2xl sm:text-4xl">{{ o.principles_title }}</h2>
         <ol class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {% for step, text in o.principles %}
             <li class="rounded-2xl border border-white/10 bg-[#0d0d10] p-6">
-                <p class="font-brand text-[#60a5fa]">{{ forloop.counter }}</p>
+                <p class="font-brand text-[#b9bec5]">{{ forloop.counter }}</p>
                 <h3 class="mt-2 font-semibold">{{ step }}</h3>
                 <p class="mt-2 text-sm text-neutral-400 leading-relaxed">{{ text }}</p>
             </li>
@@ -116,12 +119,12 @@
 
 {# Physics #}
 <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-    <p class="text-xs uppercase tracking-[0.25em] text-[#60a5fa]">{{ o.physics_eyebrow }}</p>
+    <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.physics_eyebrow }}</p>
     <h2 class="font-brand mt-3 text-2xl sm:text-4xl">{{ o.physics_title }}</h2>
     <div class="mt-10 grid gap-4 md:grid-cols-3">
         {% for label, big, color, text in o.physics %}
         <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-7">
-            <p class="text-xs uppercase tracking-widest text-[#60a5fa]">{{ label }}</p>
+            <p class="text-xs uppercase tracking-widest text-[#b9bec5]">{{ label }}</p>
             <p class="mt-3 font-brand text-4xl" style="color: {{ color }};">{{ big }}</p>
             <p class="mt-3 text-sm text-neutral-400 leading-relaxed">{{ text }}</p>
         </div>
@@ -131,11 +134,11 @@
 
 {# Strategic fit #}
 <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-    <p class="text-xs uppercase tracking-[0.25em] text-[#60a5fa]">{{ o.fit_eyebrow }}</p>
+    <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.fit_eyebrow }}</p>
     <h2 class="font-brand mt-3 text-2xl sm:text-4xl max-w-4xl leading-tight">{{ o.fit_title }}</h2>
     <div class="mt-10 overflow-x-auto">
         <table class="w-full min-w-[40rem] text-left text-sm">
-            <thead><tr class="border-b border-[#3b82f6]/60 text-neutral-300">
+            <thead><tr class="border-b border-white/25 text-neutral-300">
                 {% for h in o.fit_head %}<th class="py-3 pr-4 font-semibold">{{ h }}</th>{% endfor %}
             </tr></thead>
             <tbody>
@@ -154,12 +157,12 @@
 {# Markets #}
 <section class="border-y border-white/5 bg-white/[0.02]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <p class="text-xs uppercase tracking-[0.25em] text-[#60a5fa]">{{ o.markets_eyebrow }}</p>
+        <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.markets_eyebrow }}</p>
         <h2 class="font-brand mt-3 text-2xl sm:text-4xl max-w-4xl leading-tight">{{ o.markets_title }}</h2>
         <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {% for stage, title, text, size in o.markets %}
             <div class="rounded-2xl border border-white/10 bg-[#0d0d10] p-6 flex flex-col">
-                <p class="text-xs uppercase tracking-widest text-[#60a5fa]">{{ stage }}</p>
+                <p class="text-xs uppercase tracking-widest text-[#b9bec5]">{{ stage }}</p>
                 <h3 class="mt-3 font-semibold text-lg">{{ title }}</h3>
                 <p class="mt-2 text-sm text-neutral-400 leading-relaxed flex-1">{{ text }}</p>
                 <p class="mt-4 text-sm font-semibold text-neutral-100">{{ size }}</p>
@@ -175,12 +178,12 @@
 
 {# Roadmap #}
 <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-    <p class="text-xs uppercase tracking-[0.25em] text-[#60a5fa]">{{ o.roadmap_eyebrow }}</p>
+    <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.roadmap_eyebrow }}</p>
     <h2 class="font-brand mt-3 text-2xl sm:text-4xl">{{ o.roadmap_title }}</h2>
     <div class="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {% for when, title, items in o.roadmap %}
-        <div class="border-t-4 border-[#3b82f6] pt-5">
-            <p class="text-sm font-semibold text-[#60a5fa]">{{ when }}</p>
+        <div class="border-t-2 border-white/70 pt-5">
+            <p class="text-sm font-semibold text-[#b9bec5]">{{ when }}</p>
             <h3 class="mt-2 font-brand text-lg">{{ title }}</h3>
             <ul class="mt-3 space-y-1.5 text-sm text-neutral-400 list-disc pl-5">
                 {% for item in items %}<li>{{ item }}</li>{% endfor %}
@@ -193,7 +196,7 @@
 {# Vision #}
 <section class="border-y border-white/5 bg-white/[0.02]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <p class="text-xs uppercase tracking-[0.25em] text-[#60a5fa]">{{ o.vision_eyebrow }}</p>
+        <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.vision_eyebrow }}</p>
         <div class="mt-8 grid gap-4 md:grid-cols-3">
             {% for year, color, title, text in o.vision %}
             <div class="rounded-2xl border border-white/10 bg-[#0d0d10] p-7">
@@ -208,12 +211,12 @@
 
 {# Unit economics #}
 <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-    <p class="text-xs uppercase tracking-[0.25em] text-[#60a5fa]">{{ o.units_eyebrow }}</p>
+    <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.units_eyebrow }}</p>
     <h2 class="font-brand mt-3 text-2xl sm:text-4xl max-w-4xl leading-tight">{{ o.units_title }}</h2>
     <div class="mt-10 grid gap-4 grid-cols-2 lg:grid-cols-4">
         {% for label, big in o.units %}
         <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-            <p class="text-xs uppercase tracking-widest text-[#60a5fa]">{{ label }}</p>
+            <p class="text-xs uppercase tracking-widest text-[#b9bec5]">{{ label }}</p>
             <p class="mt-3 font-brand text-xl sm:text-3xl">{{ big }}</p>
         </div>
         {% endfor %}
@@ -222,13 +225,13 @@
 </section>
 
 {# Ask #}
-<section class="relative overflow-hidden border-y border-[#3b82f6]/40" style="background: radial-gradient(ellipse at 20% 0%, rgba(59,130,246,.35), transparent 60%), linear-gradient(180deg, #0b1430, #08080a);">
+<section class="relative overflow-hidden border-y border-white/10" style="background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.10), transparent 60%), linear-gradient(180deg, #121316, #060607);">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <p class="text-xs uppercase tracking-[0.25em] font-semibold text-[#60a5fa]">{{ o.ask_eyebrow }}</p>
+        <p class="text-xs uppercase tracking-[0.3em] font-semibold text-neutral-300">{{ o.ask_eyebrow }}</p>
         <h2 class="font-brand mt-3 text-3xl sm:text-5xl max-w-4xl leading-tight">{{ o.ask_title }}</h2>
         <div class="mt-10 grid gap-6 grid-cols-2 lg:grid-cols-5">
             {% for share, label in o.ask_split %}
-            <div><p class="font-brand text-3xl sm:text-4xl text-[#60a5fa] [text-shadow:0_0_24px_rgba(59,130,246,.6)]">{{ share }}</p><p class="mt-1 text-sm sm:text-base text-neutral-300">{{ label }}</p></div>
+            <div><p class="font-brand text-3xl sm:text-4xl text-white [text-shadow:0_0_24px_rgba(255,255,255,.35)]">{{ share }}</p><p class="mt-1 text-sm sm:text-base text-neutral-300">{{ label }}</p></div>
             {% endfor %}
         </div>
         <p class="mt-10 max-w-3xl text-lg text-neutral-200">{{ o.ask_note }}</p>
@@ -237,18 +240,18 @@
 
 {# Capital plan #}
 <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-    <p class="text-xs uppercase tracking-[0.25em] text-[#60a5fa]">{{ o.capital_eyebrow }}</p>
+    <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.capital_eyebrow }}</p>
     <h2 class="font-brand mt-3 text-2xl sm:text-4xl">{{ o.capital_title }}</h2>
     <div class="mt-10 overflow-x-auto">
         <table class="w-full min-w-[40rem] text-left text-sm">
-            <thead><tr class="border-b border-[#3b82f6]/60 text-neutral-300">
+            <thead><tr class="border-b border-white/25 text-neutral-300">
                 {% for h in o.capital_head %}<th class="py-3 pr-4 font-semibold">{{ h }}</th>{% endfor %}
             </tr></thead>
             <tbody>
             {% for rnd, amount, team, buys in o.capital %}
             <tr class="border-b border-white/5">
                 <td class="py-3.5 pr-4 font-semibold">{{ rnd }}</td>
-                <td class="py-3.5 pr-4 font-brand text-[#60a5fa] whitespace-nowrap">{{ amount }}</td>
+                <td class="py-3.5 pr-4 font-brand text-[#b9bec5] whitespace-nowrap">{{ amount }}</td>
                 <td class="py-3.5 pr-4 text-neutral-300 whitespace-nowrap">{{ team }}</td>
                 <td class="py-3.5 text-neutral-400">{{ buys }}</td>
             </tr>
@@ -261,11 +264,11 @@
 
 {# Team #}
 <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-    <p class="text-xs uppercase tracking-[0.25em] text-[#60a5fa]">{{ o.team_eyebrow }}</p>
+    <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.team_eyebrow }}</p>
     <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {% for role, name, text in o.team %}
         <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-            <p class="text-xs uppercase tracking-widest text-[#60a5fa]">{{ role }}</p>
+            <p class="text-xs uppercase tracking-widest text-[#b9bec5]">{{ role }}</p>
             <h3 class="mt-3 font-semibold text-lg">{% if name %}{{ name }}{% else %}{{ founder }}{% endif %}</h3>
             <p class="mt-2 text-sm text-neutral-400 leading-relaxed">{{ text }}</p>
         </div>
@@ -277,8 +280,9 @@
 {# Closing #}
 <section class="relative overflow-hidden border-t border-white/5">
     <div class="absolute inset-0 pointer-events-none" aria-hidden="true"
-         style="background: radial-gradient(ellipse at 50% 120%, rgba(59,130,246,.28), transparent 60%);"></div>
+         style="background: radial-gradient(ellipse at 50% 120%, rgba(255,255,255,.09), transparent 60%);"></div>
     <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
+        <img src="{% static 'img/obsidian/mark.svg' %}" width="701" height="559" alt="" class="mx-auto mb-10 h-10 w-auto opacity-90">
         <p class="font-brand text-2xl sm:text-4xl leading-tight">{{ o.closing }}</p>
         <p class="mt-6 text-lg text-neutral-300">{{ o.closing_sub }}</p>
         <a href="mailto:{{ email }}?subject={{ o.mail_subject|urlencode }}" class="btn btn-primary mt-10">{{ o.cta_contact }}</a>
