@@ -35,6 +35,13 @@ Django marketplace for exclusive vehicles, in English and Russian.
   new users, payments), sidebar with a moderation counter, coloured status labels.
 - **Partnership page** (`/partnership/`) with the brand's links; edit them in
   `cars/partnership.py`.
+- **Obsidian investment page** (`/en/projects/obsidian/`, `/ru/projects/obsidian/`): hidden for
+  now — no menu link, not in the sitemap, `noindex`. Texts and the contact email are in
+  `cars/obsidian.py`, which also says how to make it public.
+  Its **Invest** form saves each request (admin → Investor requests) and sends it to
+  `OBSIDIAN_LEAD_EMAIL` and, through the Telegram bot, to `OBSIDIAN_TELEGRAM_CHAT_IDS`
+  (empty = the moderators in `TELEGRAM_MODERATOR_CHAT_IDS`). Spam protection: Turnstile (when
+  configured), a hidden honeypot field and 5 requests per IP per hour.
 - **Floating bottom menu** on every page: a full-width bar on phones, a pill on desktop.
 - **Languages:** the site opens straight away: links keep their language (`/en/...`,
   `/ru/...`), the bare address follows the browser's language, and on the first visit a
