@@ -1869,3 +1869,25 @@ class CountryListTests(TestCase):
         self.assertContains(page, 'name="country" value=""')
         html = page.content.decode()
         self.assertLess(html.index('name="first_name"'), html.index('name="last_name"'))
+
+
+class ObsidianPageTests(TestCase):
+    """The investment-project page works in both languages but stays hidden for now."""
+
+    def test_page_in_both_languages(self):
+        for url, text in (('/en/projects/obsidian/', 'Clothing that works like a spacesuit'),
+                          ('/ru/projects/obsidian/', 'Одежда, которая работает как скафандр')):
+            page = self.client.get(url, HTTP_USER_AGENT='Mozilla/5.0 (iPhone) Safari')
+            self.assertEqual(page.status_code, 200)
+            self.assertContains(page, 'OBSIDIAN')
+            self.assertContains(page, text)
+            self.assertContains(page, 'mailto:volokitin.vitaliy@icloud.com')
+            self.assertContains(page, '<meta name="robots" content="noindex">')
+            self.assertEqual(page['X-Robots-Tag'], 'noindex, nofollow')
+
+    def test_hidden_from_menus_sitemap_and_robots(self):
+        url = reverse('cars:obsidian')
+        self.assertNotContains(self.client.get(reverse('cars:home')), url)
+        self.assertNotContains(self.client.get(reverse('cars:partnership')), url)
+        self.assertNotContains(self.client.get('/sitemap.xml'), 'obsidian')
+        self.assertNotContains(self.client.get('/robots.txt'), 'obsidian')

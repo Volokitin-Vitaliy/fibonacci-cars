@@ -542,6 +542,18 @@ def robots_txt(request):
     return HttpResponse('\n'.join(lines) + '\n', content_type='text/plain')
 
 
+def obsidian_page(request):
+    """Investment project page. Hidden for now: no menu link, not in the sitemap, noindex."""
+    from . import obsidian
+    lang = get_language()
+    response = render(request, 'cars/obsidian.html', {
+        'o': obsidian.content(lang), 'email': obsidian.EMAIL, 'founder': obsidian.FOUNDER.get(lang, obsidian.FOUNDER['en']),
+        'sources': obsidian.SOURCES, 'noindex': True,
+    })
+    response['X-Robots-Tag'] = 'noindex, nofollow'
+    return response
+
+
 def partnership_page(request):
     from . import partnership
     return render(request, 'cars/partnership.html', {
