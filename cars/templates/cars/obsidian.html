@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% comment %}Obsidian investment project. Hidden page: no menu link, not in the sitemap, noindex (see cars/obsidian.py).{% endcomment %}
+{% comment %}Obsidian investment project. Linked from the footer only: not in the sitemap, noindex (see cars/obsidian.py).{% endcomment %}
 {% block title %}{{ o.title }}{% endblock %}
 {% block meta_description %}{{ o.description }}{% endblock %}
 {% block og_title %}OBSIDIAN — {{ o.tagline }}{% endblock %}
@@ -13,14 +13,17 @@
 
 {# Hero: the metal logo with a light sweep; it leans towards the pointer on computers #}
 <section class="ob-hero relative overflow-hidden border-b border-white/5">
-    <div class="absolute inset-0 pointer-events-none ob-hero-glow" aria-hidden="true"></div>
-    <div class="absolute inset-0 pointer-events-none ob-grid" aria-hidden="true"></div>
-    <div class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true"><span class="ob-scan"></span><span class="ob-scan ob-scan-2"></span></div>
+    {# Deep space: nebula light, twinkling stars (canvas, see obsidian.js) and a planet's rim below #}
+    <div class="absolute inset-0 pointer-events-none ob-space" aria-hidden="true"></div>
+    <canvas class="absolute inset-0 w-full h-full pointer-events-none ob-stars" data-ob-stars aria-hidden="true"></canvas>
+    <div class="absolute inset-x-0 bottom-0 pointer-events-none ob-horizon" aria-hidden="true"></div>
     <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-16 sm:pb-24 text-center flex flex-col items-center">
         <p class="ob-in text-xs sm:text-sm uppercase tracking-[0.35em] text-neutral-400">{{ o.eyebrow }}</p>
-        <h1 class="ob-logo ob-in mt-6 w-full max-w-[22rem] sm:max-w-[34rem]" data-ob-tilt>
+        <h1 class="ob-logo ob-in mt-4 w-full max-w-[25rem] sm:max-w-[40rem]" data-ob-tilt>
+            <span class="ob-halo" aria-hidden="true"></span>
             <img src="{% static 'img/obsidian/metal-lockup.webp' %}" width="1440" height="940" alt="OBSIDIAN" class="w-full h-auto" fetchpriority="high">
             <span class="ob-glint" aria-hidden="true"></span>
+            <span class="ob-sparkle" aria-hidden="true"></span>
         </h1>
         <p class="ob-in mt-4 max-w-2xl text-xl sm:text-2xl text-neutral-200 font-light" style="animation-delay:.25s">{{ o.tagline }}</p>
         <ul class="ob-in mt-8 flex flex-wrap justify-center gap-2" style="animation-delay:.4s">
@@ -34,13 +37,21 @@
     </div>
 </section>
 
-{# Section bar: where you are, how far you have read; follows the page #}
-<nav class="ob-nav" data-ob-nav aria-label="{{ o.title }}">
-    <div class="ob-nav-inner">
-        {% for id, label in ui.nav %}<a href="#{{ id }}" data-ob-nav-link="{{ id }}">{{ label }}</a>{% endfor %}
-    </div>
-    <span class="ob-progress" data-ob-progress aria-hidden="true"></span>
+{# Sections: a rail on the left on computers; on phones a small button that opens the list #}
+<nav class="ob-rail" data-ob-nav aria-label="{{ o.title }}">
+    <span class="ob-rail-track" aria-hidden="true"><span data-ob-progress></span></span>
+    {% for id, label in ui.nav %}<a href="#{{ id }}" data-ob-nav-link="{{ id }}"><span class="ob-rail-dot" aria-hidden="true"></span><span class="ob-rail-label">{{ label }}</span></a>{% endfor %}
 </nav>
+<div class="ob-jump" data-ob-jump>
+    <div class="ob-jump-list" id="ob-jump-list" data-ob-jump-list hidden>
+        {% for id, label in ui.nav %}<a href="#{{ id }}" data-ob-nav-link="{{ id }}"><span class="ob-rail-dot" aria-hidden="true"></span>{{ label }}</a>{% endfor %}
+    </div>
+    <button type="button" class="ob-jump-btn" data-ob-jump-btn aria-expanded="false" aria-controls="ob-jump-list">
+        <svg class="ob-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle cx="18" cy="18" r="15.5" data-ob-ring/></svg>
+        <span data-ob-jump-label>{{ ui.nav.0.1 }}</span>
+        <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.2 12.8a1 1 0 0 0 1.4 0L10 9.4l3.4 3.4a1 1 0 1 0 1.4-1.4l-4.1-4.1a1 1 0 0 0-1.4 0l-4.1 4.1a1 1 0 0 0 0 1.4z"/></svg>
+    </button>
+</div>
 
 {# Story: the lines light up one by one as you scroll; the suit read-out follows them #}
 <section id="story" class="ob-section relative bg-black">

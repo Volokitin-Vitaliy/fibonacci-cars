@@ -415,43 +415,80 @@ fieldset { min-width: 0; }
 
 /* ===================== Obsidian page (cars/templates/cars/obsidian.html) ===================== */
 .obsidian { --ob-silver: #d9dce0; }
-.obsidian .ob-section, .obsidian #invest { scroll-margin-top: 7.25rem; }
+.obsidian .ob-section, .obsidian #invest { scroll-margin-top: 4.5rem; }
 
-/* Hero: soft light, a grid that slowly drifts, two scan lines, the logo assembling with a glint */
-.ob-hero-glow { background: radial-gradient(ellipse at 50% 18%, rgba(255,255,255,.13), transparent 50%), radial-gradient(ellipse at 50% 100%, rgba(255,255,255,.05), transparent 60%); }
-.ob-grid { background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
-    background-size: 48px 48px; -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse at 50% 30%, #000 25%, transparent 75%);
-    animation: ob-grid 24s linear infinite, ob-breathe 7s ease-in-out infinite; }
-@keyframes ob-grid { to { background-position: 48px 48px; } }
-@keyframes ob-breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
-.ob-scan { position: absolute; left: -10%; right: -10%; height: 1px; top: 30%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); opacity: 0; animation: ob-scan 9s ease-in-out infinite; }
-.ob-scan-2 { top: 68%; animation-delay: 4.5s; }
-@keyframes ob-scan { 0% { transform: translateX(-60%); opacity: 0; } 15% { opacity: .9; } 55% { opacity: .5; } 70%, 100% { transform: translateX(60%); opacity: 0; } }
+/* Hero: deep space, the logo assembling with a halo, a glint and a sparkle */
+.ob-hero { background: #030305; }
+/* nebula: soft cold light, a hint of blue and silver, very slowly shifting */
+.ob-space { background:
+    radial-gradient(ellipse 55% 45% at 50% 38%, rgba(190,205,230,.13), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 18% 22%, rgba(80,110,190,.16), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 85% 30%, rgba(120,130,170,.12), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 110%, rgba(255,255,255,.06), transparent 70%);
+    animation: ob-nebula 26s ease-in-out infinite alternate; }
+@keyframes ob-nebula { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.08) translate3d(-1.5%, 1%, 0); } }
+/* a planet's rim at the bottom: a thin lit curve */
+.ob-horizon { height: 34%; background: radial-gradient(120% 140% at 50% 160%, #000 60%, rgba(150,170,210,.22) 63%, rgba(255,255,255,.06) 66%, transparent 72%); }
 .ob-in { animation: ob-in .9s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes ob-in { from { opacity: 0; transform: translateY(14px); } }
 .ob-logo { position: relative; transform-style: preserve-3d; transition: transform .25s ease-out; animation: ob-logo-in 1.4s cubic-bezier(.2,.7,.2,1) both; }
-.ob-logo img { display: block; }
+.ob-logo img { display: block; position: relative; filter: drop-shadow(0 0 22px rgba(210,220,240,.18)) drop-shadow(0 18px 40px rgba(0,0,0,.8)); }
 @keyframes ob-logo-in { from { opacity: 0; transform: scale(.94); filter: blur(10px) brightness(.4); } }
-/* the light runs over the metal only: overlay keeps black black */
+/* a soft halo breathing behind the logo */
+.ob-halo { position: absolute; left: 50%; top: 38%; width: 70%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 999px; pointer-events: none;
+    background: radial-gradient(circle, rgba(220,230,255,.20), rgba(150,165,200,.07) 45%, transparent 70%); filter: blur(10px); animation: ob-halo 7s ease-in-out infinite; }
+@keyframes ob-halo { 0%, 100% { opacity: .65; transform: translate(-50%, -50%) scale(.95); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); } }
+/* the glint: one thin, soft line of light, slowly, then a long pause; over the metal only (overlay keeps black black) */
 .ob-glint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay;
-    background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.95) 50%, transparent 62%) no-repeat;
-    background-size: 250% 100%; background-position: 120% 0; animation: ob-glint 6s ease-in-out 1.2s infinite;
-    /* only over the logo itself, not the dark frame around it */
+    background: linear-gradient(110deg, transparent 44%, rgba(255,255,255,.55) 48%, #fff 50%, rgba(255,255,255,.55) 52%, transparent 56%) no-repeat;
+    background-size: 300% 100%; background-position: 130% 0; animation: ob-glint 9s cubic-bezier(.65, 0, .35, 1) 1.6s infinite;
     -webkit-mask-image: radial-gradient(ellipse 46% 44% at 50% 46%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 46% 44% at 50% 46%, #000 62%, transparent 100%); }
-@keyframes ob-glint { 0% { background-position: 120% 0; } 35%, 100% { background-position: -20% 0; } }
+@keyframes ob-glint { 0% { background-position: 130% 0; } 28%, 100% { background-position: -30% 0; } }
+/* and a tiny star flashes on the diamond's corner as the light leaves it */
+.ob-sparkle { position: absolute; left: 62.5%; top: 9.5%; width: 1.6rem; height: 1.6rem; margin: -.8rem 0 0 -.8rem; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle, #fff 0 8%, transparent 9%), linear-gradient(90deg, transparent 47%, #fff 50%, transparent 53%), linear-gradient(0deg, transparent 47%, #fff 50%, transparent 53%);
+    -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 70%); mask-image: radial-gradient(circle, #000 20%, transparent 70%);
+    filter: drop-shadow(0 0 6px #fff); animation: ob-sparkle 9s ease-out 1.6s infinite; }
+@keyframes ob-sparkle { 0%, 22% { opacity: 0; transform: scale(.2) rotate(0deg); } 26% { opacity: 1; transform: scale(1) rotate(45deg); } 32%, 100% { opacity: 0; transform: scale(.3) rotate(90deg); } }
 @media (hover: none) { .ob-logo { animation: ob-logo-in 1.4s cubic-bezier(.2,.7,.2,1) both, ob-float 6s ease-in-out 1.4s infinite; } }
 @keyframes ob-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
-/* Section bar: sticky under the header, scrolls sideways on phones, shows reading progress */
-.ob-nav { position: sticky; top: 4rem; z-index: 30; background: rgba(8,8,10,.92); border-bottom: 1px solid rgba(255,255,255,.07); }
-.ob-nav-inner { max-width: 72rem; margin: 0 auto; display: flex; gap: .25rem; overflow-x: auto; padding: .5rem 1rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.ob-nav-inner::-webkit-scrollbar { display: none; }
-.ob-nav a { flex: none; padding: .4rem .8rem; border-radius: 999px; font-size: .78rem; letter-spacing: .04em; color: #8a8f96; transition: color .2s, background-color .2s; white-space: nowrap; }
-.ob-nav a.is-on { color: #0a0a0a; background: #f2f3f5; }
-@media (hover: hover) and (pointer: fine) { .ob-nav a:not(.is-on):hover { color: #fff; } }
-.ob-progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; transform-origin: left; transform: scaleX(0);
-    background: linear-gradient(90deg, #6b7079, #fff); }
+/* Sections rail (computers): dots on a line that fills as you read; labels beside */
+.ob-rail { position: fixed; z-index: 30; left: max(1rem, calc((100vw - 72rem) / 2 - 10.5rem)); top: 50%; transform: translateY(-50%);
+    display: none; flex-direction: column; gap: .15rem; opacity: 0; pointer-events: none; transition: opacity .4s ease; }
+@media (min-width: 1024px) { .ob-rail { display: flex; } }
+.obsidian.is-past-hero .ob-rail { opacity: 1; pointer-events: auto; }
+.ob-rail a { position: relative; display: flex; align-items: center; gap: .8rem; padding: .38rem 0; color: #6b7079; font-size: .78rem; letter-spacing: .03em; transition: color .25s; }
+.ob-rail-dot { position: relative; z-index: 1; flex: none; width: .55rem; height: .55rem; margin-left: .05rem; border-radius: 999px; background: #08080a; border: 1.5px solid #4b4f56; transition: all .3s ease; }
+.ob-rail a.is-done .ob-rail-dot { background: #9ea4ac; border-color: #9ea4ac; }
+.ob-rail a.is-on { color: #fff; }
+.ob-rail a.is-on .ob-rail-dot { background: #fff; border-color: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.12), 0 0 14px rgba(255,255,255,.6); transform: scale(1.15); }
+@media (hover: hover) and (pointer: fine) { .ob-rail a:hover { color: #d9dce0; } }
+/* below 1400px the labels would touch the text: dots only, the label shows on hover */
+@media (max-width: 1399px) {
+    .ob-rail-label { position: absolute; left: 1.5rem; white-space: nowrap; padding: .3rem .6rem; border-radius: .5rem; background: #141417; border: 1px solid rgba(255,255,255,.12); opacity: 0; transform: translateX(-4px); transition: opacity .2s, transform .2s; pointer-events: none; }
+    .ob-rail a:hover .ob-rail-label, .ob-rail a:focus-visible .ob-rail-label { opacity: 1; transform: none; }
+}
+.ob-rail-track { position: absolute; left: .3rem; top: .75rem; bottom: .75rem; width: 1px; background: rgba(255,255,255,.12); }
+.ob-rail-track span { position: absolute; inset: 0; background: linear-gradient(180deg, #fff, #9ea4ac); transform-origin: top; transform: scaleY(0); }
+
+/* Sections on phones: a small button bottom left (current section + reading ring) that opens the list */
+.ob-jump { position: fixed; z-index: 38; left: .9rem; bottom: calc(5.3rem + env(safe-area-inset-bottom)); opacity: 0; pointer-events: none; transform: translateY(12px); transition: opacity .3s, transform .3s; }
+.obsidian.is-past-hero .ob-jump { opacity: 1; pointer-events: auto; transform: none; }
+@media (min-width: 1024px) { .ob-jump { display: none; } }
+.ob-jump-btn { display: inline-flex; align-items: center; gap: .5rem; height: 2.5rem; padding: 0 .9rem 0 .35rem; border-radius: 999px; background: rgba(16,16,19,.96);
+    border: 1px solid rgba(255,255,255,.16); color: #f2f3f5; font-size: .78rem; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,.5); max-width: 62vw; }
+.ob-jump-btn > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ob-ring { width: 1.85rem; height: 1.85rem; flex: none; transform: rotate(-90deg); }
+.ob-ring circle { fill: none; stroke-width: 3; stroke: rgba(255,255,255,.14); }
+.ob-ring circle[data-ob-ring] { stroke: #fff; stroke-linecap: round; stroke-dasharray: 97.4; stroke-dashoffset: 97.4; }
+.ob-jump-btn[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
+.ob-jump-list { position: absolute; left: 0; bottom: calc(100% + .6rem); min-width: 13.5rem; padding: .4rem; border-radius: 1rem; background: rgba(16,16,19,.98);
+    border: 1px solid rgba(255,255,255,.14); box-shadow: 0 24px 50px rgba(0,0,0,.65); animation: popIn .18s ease-out; }
+.ob-jump-list a { display: flex; align-items: center; gap: .75rem; padding: .65rem .75rem; border-radius: .7rem; font-size: .9rem; color: #9a9fa6; }
+.ob-jump-list a.is-on { color: #fff; background: rgba(255,255,255,.07); }
+.ob-jump-list a.is-done .ob-rail-dot { background: #9ea4ac; border-color: #9ea4ac; }
+.ob-jump-list a.is-on .ob-rail-dot { background: #fff; border-color: #fff; }
 
 /* Story: lines light up one by one; the suit read-out beside (on phones: on top) */
 .ob-planet { background: radial-gradient(circle at 38% 36%, rgba(255,255,255,.22), rgba(70,72,78,.35) 50%, rgba(0,0,0,0) 72%); box-shadow: 0 0 120px rgba(255,255,255,.06); }
@@ -461,9 +498,9 @@ fieldset { min-width: 0; }
 .ob-line.is-on { color: #fff; transform: none; }
 .ob-line.is-past { color: rgba(255,255,255,.42); transform: none; }
 .ob-line-end.is-on { text-shadow: 0 0 30px rgba(255,255,255,.35); }
-.ob-hud { position: sticky; top: 7.6rem; z-index: 5; margin: 1.5rem 0; align-self: start; border: 1px solid rgba(255,255,255,.12); border-radius: 1.1rem;
+.ob-hud { position: sticky; top: 4.6rem; z-index: 5; margin: 1.5rem 0; align-self: start; border: 1px solid rgba(255,255,255,.12); border-radius: 1.1rem;
     background: #0c0c0f; padding: .9rem 1rem; box-shadow: 0 18px 30px -10px #000; }
-@media (min-width: 1024px) { .ob-hud { grid-column: 2; grid-row: 2; top: 9rem; margin: 6rem 0 0; padding: 1.25rem; } }
+@media (min-width: 1024px) { .ob-hud { grid-column: 2; grid-row: 2; top: 7rem; margin: 6rem 0 0; padding: 1.25rem; } }
 .ob-hud-title { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: #8a8f96; display: flex; align-items: center; gap: .5rem; }
 .ob-hud-dot { width: .5rem; height: .5rem; border-radius: 999px; background: #34d399; box-shadow: 0 0 10px #34d399; transition: background-color .4s, box-shadow .4s; }
 .ob-hud.is-alert .ob-hud-dot { background: #fbbf24; box-shadow: 0 0 12px #fbbf24; }
@@ -568,7 +605,7 @@ fieldset { min-width: 0; }
 .ob-float-mark { animation: ob-float 6s ease-in-out infinite; opacity: .9; }
 
 @media (prefers-reduced-motion: reduce) {
-    .ob-grid, .ob-scan, .ob-glint, .ob-logo, .ob-in, .ob-heart, .ob-here-dot, .ob-float-mark, .ob-spot::before, .ob-spot::after { animation: none !important; }
+    .ob-space, .ob-halo, .ob-sparkle, .ob-glint, .ob-logo, .ob-in, .ob-heart, .ob-here-dot, .ob-float-mark, .ob-spot::before, .ob-spot::after { animation: none !important; }
     .ob-line { transition: none; }
     .ob-budget span, .ob-growth-bar span, .ob-timeline-line span { transition: none; transform: none !important; }
 }

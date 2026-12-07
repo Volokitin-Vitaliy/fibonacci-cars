@@ -1888,10 +1888,9 @@ class ObsidianPageTests(TestCase):
             self.assertContains(page, '<meta name="robots" content="noindex">')
             self.assertEqual(page['X-Robots-Tag'], 'noindex, nofollow')
 
-    def test_hidden_from_menus_sitemap_and_robots(self):
+    def test_footer_link_but_not_in_sitemap_or_robots(self):
         url = reverse('cars:obsidian')
-        self.assertNotContains(self.client.get(reverse('cars:home')), url)
-        self.assertNotContains(self.client.get(reverse('cars:partnership')), url)
+        self.assertContains(self.client.get(reverse('cars:home')), f'<a href="{url}">Project Obsidian</a>', html=True)
         self.assertNotContains(self.client.get('/sitemap.xml'), 'obsidian')
         self.assertNotContains(self.client.get('/robots.txt'), 'obsidian')
 
