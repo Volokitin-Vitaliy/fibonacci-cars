@@ -538,3 +538,25 @@ class ChannelPost(models.Model):
         if self.status == self.Status.SENT and self.message_ids and channel and not channel.lstrip('-').isdigit():
             return f'https://t.me/{channel}/{self.message_ids[0]}'
         return ''
+
+
+class InvestorLead(models.Model):
+    """A request from the Obsidian investor form (hidden project page)."""
+    METHODS = [('telegram', 'Telegram'), ('whatsapp', 'WhatsApp'), ('email', 'Email'),
+               ('phone', _('Phone')), ('signal', 'Signal'), ('linkedin', 'LinkedIn')]
+    name = models.CharField(_('name'), max_length=120)
+    method = models.CharField(_('contact method'), max_length=16, choices=METHODS)
+    contact = models.CharField(_('contact'), max_length=200)
+    ticket = models.CharField(_('ticket size'), max_length=16, blank=True)
+    message = models.TextField(_('message'), blank=True)
+    language = models.CharField(max_length=8, blank=True)
+    notified = models.BooleanField(_('notification sent'), default=False)
+    created_at = models.DateTimeField(_('created'), auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = _('investor request')
+        verbose_name_plural = _('investor requests')
+
+    def __str__(self):
+        return f'{self.name} · {self.get_method_display()}: {self.contact}'

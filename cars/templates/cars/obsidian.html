@@ -24,7 +24,7 @@
             {% for chip in o.chips %}<li class="px-3.5 py-1.5 rounded-full border border-white/15 text-sm text-neutral-300">{{ chip }}</li>{% endfor %}
         </ul>
         <div class="mt-10 flex flex-wrap justify-center gap-3">
-            <a href="mailto:{{ email }}?subject={{ o.mail_subject|urlencode }}" class="btn btn-primary">{{ o.cta_contact }}</a>
+            <a href="#invest" class="btn btn-primary">{{ o.invest.cta }}</a>
             <a href="#story" class="btn btn-outline">{{ o.cta_more }} ↓</a>
         </div>
         <p class="mt-10 text-sm text-neutral-500">{{ founder }} · {{ o.contact_label }}</p>
@@ -253,6 +253,79 @@
     </div>
 </section>
 
+{# Invest: contact form. Goes to email and the Telegram bot (cars/obsidian_leads.py) #}
+{% with t=o.invest %}
+<section id="invest" class="scroll-mt-20 border-b border-white/5">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24 grid gap-12 lg:grid-cols-[1fr_minmax(0,34rem)]">
+        <div>
+            <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ t.eyebrow }}</p>
+            <h2 class="font-brand mt-3 text-3xl sm:text-5xl leading-tight">{{ t.title }}</h2>
+            <p class="mt-5 text-lg text-neutral-300 max-w-md">{{ t.sub }}</p>
+            <p class="mt-10 text-sm text-neutral-500">{{ t.direct }}</p>
+            <a href="mailto:{{ email }}?subject={{ o.mail_subject|urlencode }}" class="mt-1 inline-block text-lg text-white underline decoration-white/30 underline-offset-4 hover:decoration-white">{{ email }}</a>
+            <img src="{% static 'img/obsidian/mark.svg' %}" width="701" height="559" alt="" class="hidden lg:block mt-16 h-14 w-auto opacity-20">
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-[#0d0d10] p-6 sm:p-8">
+            {% if sent %}
+            <div class="py-10 text-center" role="status">
+                <img src="{% static 'img/obsidian/mark.svg' %}" width="701" height="559" alt="" class="mx-auto h-10 w-auto">
+                <p class="font-brand mt-6 text-3xl">{{ t.sent_title }}</p>
+                <p class="mt-3 text-neutral-300">{{ t.sent_text }}</p>
+            </div>
+            {% else %}
+            <form method="post" action="{% url 'cars:obsidian' %}#invest" class="space-y-6" data-obsidian-form novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}<p class="rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+                <div>
+                    <label for="ob-name" class="block text-sm text-neutral-400">{{ t.name }}</label>
+                    <input id="ob-name" name="name" value="{{ form.data.name|default:'' }}" required maxlength="120" autocomplete="name"
+                           class="mt-2 w-full rounded-xl border border-white/15 bg-black px-4 py-3 text-white placeholder-neutral-600 focus:border-white focus:outline-none">
+                    {% if form.name.errors %}<p class="mt-1.5 text-sm text-red-300">{{ form.name.errors|join:" " }}</p>{% endif %}
+                </div>
+                <fieldset>
+                    <legend class="text-sm text-neutral-400">{{ t.method }}</legend>
+                    <div class="mt-2 grid grid-cols-3 gap-2">
+                        {% for value, label, placeholder in method_rows %}
+                        <label class="cursor-pointer">
+                            <input type="radio" name="method" value="{{ value }}" class="peer sr-only" data-placeholder="{{ placeholder }}" {% if value == method_value %}checked{% endif %}>
+                            <span class="block rounded-xl border border-white/15 px-2 py-2.5 text-center text-sm text-neutral-300 transition peer-checked:border-white peer-checked:bg-white peer-checked:text-black peer-focus-visible:ring-2 peer-focus-visible:ring-white/60 hover:border-white/40">{{ label }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                <div>
+                    <label for="ob-contact" class="block text-sm text-neutral-400">{{ t.contact }}</label>
+                    <input id="ob-contact" name="contact" value="{{ form.data.contact|default:'' }}" required maxlength="200" placeholder="{{ contact_placeholder }}"
+                           class="mt-2 w-full rounded-xl border border-white/15 bg-black px-4 py-3 text-white placeholder-neutral-600 focus:border-white focus:outline-none">
+                    {% if form.contact.errors %}<p class="mt-1.5 text-sm text-red-300">{{ form.contact.errors|join:" " }}</p>{% endif %}
+                </div>
+                <fieldset>
+                    <legend class="text-sm text-neutral-400">{{ t.ticket }} <span class="text-neutral-600">· {{ t.optional }}</span></legend>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        {% for value, label in t.tickets %}
+                        <label class="cursor-pointer">
+                            <input type="radio" name="ticket" value="{{ value }}" class="peer sr-only" {% if form.data.ticket == value %}checked{% endif %}>
+                            <span class="block rounded-full border border-white/15 px-3.5 py-1.5 text-sm text-neutral-300 transition peer-checked:border-white peer-checked:bg-white peer-checked:text-black peer-focus-visible:ring-2 peer-focus-visible:ring-white/60 hover:border-white/40">{{ label }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                <div>
+                    <label for="ob-message" class="block text-sm text-neutral-400">{{ t.message }} <span class="text-neutral-600">· {{ t.optional }}</span></label>
+                    <textarea id="ob-message" name="message" rows="2" maxlength="1000"
+                              class="mt-2 w-full resize-y rounded-xl border border-white/15 bg-black px-4 py-3 text-white focus:border-white focus:outline-none">{{ form.data.message|default:'' }}</textarea>
+                </div>
+                <div class="hidden" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+                {% include "includes/captcha.html" %}
+                <button type="submit" class="btn btn-primary w-full justify-center">{{ t.submit }}</button>
+                <p class="text-center text-xs text-neutral-500">{{ t.privacy }}</p>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endwith %}
+
 {# Capital plan #}
 <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
     <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.capital_eyebrow }}</p>
@@ -300,10 +373,11 @@
         <img src="{% static 'img/obsidian/mark.svg' %}" width="701" height="559" alt="" class="mx-auto mb-10 h-10 w-auto opacity-90">
         <p class="font-brand text-2xl sm:text-4xl leading-tight">{{ o.closing }}</p>
         <p class="mt-6 text-lg text-neutral-300">{{ o.closing_sub }}</p>
-        <a href="mailto:{{ email }}?subject={{ o.mail_subject|urlencode }}" class="btn btn-primary mt-10">{{ o.cta_contact }}</a>
+        <a href="#invest" class="btn btn-primary mt-10">{{ o.invest.cta }}</a>
         <p class="mt-6 text-sm text-neutral-400">{{ founder }} · {{ o.contact_label }} · <a href="mailto:{{ email }}" class="underline underline-offset-2 hover:text-white">{{ email }}</a></p>
     </div>
 </section>
 
 </div>
 {% endblock %}
+{% block extra_js %}<script src="{% static 'js/obsidian.js' %}" defer></script>{% endblock %}

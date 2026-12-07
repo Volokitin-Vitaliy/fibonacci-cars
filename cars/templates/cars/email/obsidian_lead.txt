@@ -1,0 +1,13 @@
+{% autoescape off %}Новая заявка с инвестиционной страницы Obsidian.
+
+Имя: {{ lead.name }}
+Связь: {{ method }} — {{ lead.contact }}{% if link %}
+Написать: {{ link }}{% endif %}{% if ticket %}
+Чек: {{ ticket }}{% endif %}{% if lead.message %}
+
+Комментарий:
+{{ lead.message }}{% endif %}
+
+Язык страницы: {{ lead.language|upper }}
+Время: {{ lead.created_at|date:"d.m.Y H:i" }}
+Все заявки: {{ admin_url }}{% endautoescape %}

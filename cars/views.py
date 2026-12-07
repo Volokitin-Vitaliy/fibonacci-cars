@@ -543,12 +543,36 @@ def robots_txt(request):
 
 
 def obsidian_page(request):
-    """Investment project page. Hidden for now: no menu link, not in the sitemap, noindex."""
-    from . import obsidian
+    """Investment project page with the investor form. Hidden for now: no menu link,
+    not in the sitemap, noindex."""
+    from . import obsidian, obsidian_leads
+    from .models import InvestorLead
     lang = get_language()
+    o = obsidian.content(lang)
+    texts = o['invest']
+    form = obsidian_leads.InvestorForm(texts=texts)
+    if request.method == 'POST':
+        form = obsidian_leads.InvestorForm(request.POST, texts=texts)
+        if form.data.get('website'):  # honeypot filled in: a bot. Pretend it worked.
+            return redirect(reverse('cars:obsidian') + '?sent=1#invest')
+        if obsidian_leads.rate_limited(request):
+            form.add_error(None, texts['err_rate'])
+        elif form.is_valid() and captcha.check(request, form):
+            d = form.cleaned_data
+            lead = InvestorLead.objects.create(name=d['name'], method=d['method'], contact=d['contact'],
+                                               ticket=d['ticket'], message=d['message'].strip(), language=lang)
+            ticket_label = dict(texts['tickets']).get(d['ticket'], '')
+            lead.notified = obsidian_leads.notify(lead, ticket_label)
+            lead.save(update_fields=['notified'])
+            return redirect(reverse('cars:obsidian') + '?sent=1#invest')
+    method_value = form.data.get('method') if form.data.get('method') in texts['placeholders'] else 'telegram'
     response = render(request, 'cars/obsidian.html', {
-        'o': obsidian.content(lang), 'email': obsidian.EMAIL, 'founder': obsidian.FOUNDER.get(lang, obsidian.FOUNDER['en']),
-        'sources': obsidian.SOURCES, 'noindex': True,
+        'o': o, 'email': obsidian.EMAIL, 'founder': obsidian.FOUNDER.get(lang, obsidian.FOUNDER['en']),
+        'sources': obsidian.SOURCES, 'noindex': True, 'form': form,
+        'sent': request.GET.get('sent') == '1' and request.method == 'GET',
+        'method_value': method_value,
+        'method_rows': [(v, label, texts['placeholders'][v]) for v, label in texts['methods']],
+        'contact_placeholder': texts['placeholders'].get(method_value, ''),
     })
     response['X-Robots-Tag'] = 'noindex, nofollow'
     return response

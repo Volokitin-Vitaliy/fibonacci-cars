@@ -63,6 +63,10 @@ TELEGRAM_BOT_TOKEN = os.getenv('TELEGRAM_BOT_TOKEN', '')
 TELEGRAM_MODERATOR_CHAT_IDS = [int(x) for x in os.getenv('TELEGRAM_MODERATOR_CHAT_IDS', '').replace(' ', '').split(',')
                                if x.lstrip('-').isdigit()]
 TELEGRAM_WEBHOOK_SECRET = os.getenv('TELEGRAM_WEBHOOK_SECRET', '')
+# Obsidian investor form (cars/obsidian_leads.py): where requests go. Empty chat ids = the moderators above.
+OBSIDIAN_LEAD_EMAIL = os.getenv('OBSIDIAN_LEAD_EMAIL', 'volokitin.vitaliy@icloud.com').strip()
+OBSIDIAN_TELEGRAM_CHAT_IDS = [int(x) for x in os.getenv('OBSIDIAN_TELEGRAM_CHAT_IDS', '').replace(' ', '').split(',')
+                              if x.lstrip('-').isdigit()]
 # Posts about new cars in the Telegram channel (see cars/channel.py): @name or -100… id.
 TELEGRAM_CHANNEL = os.getenv('TELEGRAM_CHANNEL', '').strip()
 TELEGRAM_CHANNEL_INTERVAL_MINUTES = int(os.getenv('TELEGRAM_CHANNEL_INTERVAL_MINUTES', 60))

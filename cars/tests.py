@@ -1878,8 +1878,8 @@ class ObsidianPageTests(TestCase):
         from django.utils import translation as django_translation
         # Opening the /ru/ page leaves Russian active in this thread; later tests expect English.
         self.addCleanup(django_translation.activate, settings.LANGUAGE_CODE)
-        for url, text in (('/en/projects/obsidian/', 'Clothing that works like a spacesuit'),
-                          ('/ru/projects/obsidian/', 'Одежда, которая работает как скафандр')):
+        for url, text in (('/en/projects/obsidian/', 'Clothing for a multiplanetary species.'),
+                          ('/ru/projects/obsidian/', 'Одежда для мультипланетного вида.')):
             page = self.client.get(url, HTTP_USER_AGENT='Mozilla/5.0 (iPhone) Safari')
             self.assertEqual(page.status_code, 200)
             self.assertContains(page, 'OBSIDIAN')
@@ -1894,3 +1894,57 @@ class ObsidianPageTests(TestCase):
         self.assertNotContains(self.client.get(reverse('cars:partnership')), url)
         self.assertNotContains(self.client.get('/sitemap.xml'), 'obsidian')
         self.assertNotContains(self.client.get('/robots.txt'), 'obsidian')
+
+
+@override_settings(TELEGRAM_BOT_TOKEN='t', TELEGRAM_MODERATOR_CHAT_IDS=[111], OBSIDIAN_TELEGRAM_CHAT_IDS=[],
+                   OBSIDIAN_LEAD_EMAIL='founder@example.com')
+class InvestorFormTests(TestCase):
+    """The Invest form on the Obsidian page saves the request and notifies by email and Telegram."""
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        self.url = reverse('cars:obsidian')
+
+    def post(self, **data):
+        base = {'name': 'Jane Investor', 'method': 'telegram', 'contact': 'jane_inv', 'ticket': '250_1m', 'message': 'Hi'}
+        base.update(data)
+        return self.client.post(self.url, base)
+
+    def test_page_has_the_form_and_invest_button(self):
+        page = self.client.get(self.url)
+        self.assertContains(page, 'id="invest"')
+        self.assertContains(page, 'href="#invest"')
+        self.assertContains(page, 'name="contact"')
+
+    def test_valid_request_is_saved_and_sent_to_email_and_telegram(self):
+        from cars.models import InvestorLead
+        with mock.patch('cars.telegram.api', return_value={'message_id': 1}) as api:
+            response = self.post()
+        self.assertRedirects(response, self.url + '?sent=1#invest', fetch_redirect_response=False)
+        lead = InvestorLead.objects.get()
+        self.assertEqual((lead.contact, lead.method, lead.ticket), ('@jane_inv', 'telegram', '250_1m'))
+        self.assertTrue(lead.notified)
+        self.assertEqual(mail.outbox[0].to, ['founder@example.com'])
+        self.assertIn('Jane Investor', mail.outbox[0].subject)
+        self.assertIn('https://t.me/jane_inv', mail.outbox[0].body)
+        self.assertEqual(api.call_args.kwargs['chat_id'], 111)
+        self.assertIn('$250K–1M', api.call_args.kwargs['text'])
+        self.assertContains(self.client.get(self.url + '?sent=1'), 'Got it.')
+
+    def test_invalid_contact_shows_an_error(self):
+        from cars.models import InvestorLead
+        response = self.post(method='email', contact='not-an-email')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'valid contact')
+        self.assertFalse(InvestorLead.objects.exists())
+
+    def test_honeypot_and_rate_limit(self):
+        from cars.models import InvestorLead
+        with mock.patch('cars.telegram.api', return_value={'message_id': 1}):
+            self.post(website='http://spam')
+            self.assertFalse(InvestorLead.objects.exists())
+            for _ in range(5):
+                self.post()
+            self.assertContains(self.post(), 'Too many requests')
+        self.assertEqual(InvestorLead.objects.count(), 5)

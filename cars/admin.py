@@ -4,7 +4,7 @@ from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import display
 
 from . import services
-from .models import Car, CarPhoto, ChannelPost, Favorite, ImportRun, ListingPeriod, Make, Payment
+from .models import Car, CarPhoto, ChannelPost, Favorite, ImportRun, InvestorLead, ListingPeriod, Make, Payment
 
 
 @admin.register(Make)
@@ -204,3 +204,11 @@ class ChannelPostAdmin(ModelAdmin):
     def open_post(self, obj):
         from django.utils.html import format_html
         return format_html('<a href="{}" target="_blank">t.me ↗</a>', obj.link) if obj.link else '—'
+
+
+@admin.register(InvestorLead)
+class InvestorLeadAdmin(ModelAdmin):
+    list_display = ('created_at', 'name', 'method', 'contact', 'ticket', 'language', 'notified')
+    list_filter = ('method', 'ticket', 'language')
+    search_fields = ('name', 'contact', 'message')
+    readonly_fields = [f.name for f in InvestorLead._meta.fields]

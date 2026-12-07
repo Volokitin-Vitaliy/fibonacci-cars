@@ -1,0 +1,1 @@
+{% autoescape off %}OBSIDIAN · новый инвестор: {{ lead.name }}{% endautoescape %}
