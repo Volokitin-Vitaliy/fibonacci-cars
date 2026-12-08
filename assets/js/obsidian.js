@@ -224,77 +224,260 @@
   }
 })();
 
-/* Hero starfield: a few hundred quiet stars that twinkle and drift very slowly.
-   Drawn on one canvas, paused when the hero is off screen; a still sky with "reduce motion". */
+/* Hero sky: a flight through stars in 3D. On arrival the ship drops out of hyperspace (streaks that
+   slow down in under two seconds), then drifts forward; scrolling gives a short push, and on computers
+   near stars shift more than far ones under the pointer. Paused off screen; a still sky with "reduce motion". */
 (function () {
   var canvas = document.querySelector('[data-ob-stars]');
   if (!canvas || !canvas.getContext) return;
   var ctx = canvas.getContext('2d');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var stars = [], w = 0, h = 0, dpr = 1, running = false, visible = true, raf = 0;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var stars = [], w = 0, h = 0, dpr = 1, running = false, visible = true, raf = 0, last = 0;
+  var start = performance.now(), WARP = 1800, CRUISE = 0.035;
+  var px = 0, py = 0, tpx = 0, tpy = 0, boost = 0, lastY = window.scrollY;
 
+  function seed(st, z) {
+    st.x = (Math.random() * 2 - 1) * w * 0.7; st.y = (Math.random() * 2 - 1) * h * 0.7;
+    st.z = z; st.phase = Math.random() * 6.28; st.tw = .5 + Math.random() * 1.5;
+    st.tint = Math.random() < .2 ? '200,220,255' : (Math.random() < .06 ? '255,214,170' : '255,255,255');
+  }
   function build() {
     var rect = canvas.getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = rect.width; h = rect.height;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var count = Math.round(Math.min(320, Math.max(110, w * h / 4200)));
+    var count = Math.round(Math.min(460, Math.max(170, w * h / 2400)));
     stars = [];
-    for (var i = 0; i < count; i++) {
-      var depth = Math.random();
-      stars.push({
-        x: Math.random() * w, y: Math.random() * h,
-        r: depth > .97 ? 1.3 + Math.random() * .6 : .35 + depth * .8,
-        a: .25 + depth * .6,
-        speed: .4 + Math.random() * 1.6, phase: Math.random() * 6.28,
-        drift: (.4 + depth) * 3,  // px per second, nearer stars move a bit faster
-        tint: Math.random() < .18 ? '205,215,255' : '255,255,255'
-      });
-    }
+    for (var i = 0; i < count; i++) { var st = {}; seed(st, .05 + Math.random() * .95); stars.push(st); }
   }
-
-  function draw(t) {
+  function speed(now) {
+    if (reduce) return 0;
+    var e = (now - start) / WARP;
+    var warp = e < 1 ? 2.4 * Math.pow(1 - e, 3) : 0;
+    return CRUISE + warp + boost;
+  }
+  function draw(now) {
+    var dt = last ? Math.min((now - last) / 1000, .05) : 0; last = now;
+    var v = speed(now), cx = w / 2, cy = h * .46;
+    px += (tpx - px) * .06; py += (tpy - py) * .06;
+    boost *= .93;
     ctx.clearRect(0, 0, w, h);
-    var s = t / 1000;
+    var e = (now - start) / WARP;
+    if (!reduce && e < .5) {  // the flash of dropping out of hyperspace
+      var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * .6);
+      g.addColorStop(0, 'rgba(190,215,255,' + (.35 * (1 - e * 2)).toFixed(3) + ')'); g.addColorStop(1, 'rgba(190,215,255,0)');
+      ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    }
+    var streak = v > .12, s = now / 1000;
+    ctx.lineCap = 'round';
     for (var i = 0; i < stars.length; i++) {
       var st = stars[i];
-      var x = reduce ? st.x : (st.x - s * st.drift) % w; if (x < 0) x += w;
-      var tw = reduce ? 1 : .55 + .45 * Math.sin(s * st.speed + st.phase);
-      ctx.globalAlpha = st.a * tw;
-      ctx.fillStyle = 'rgb(' + st.tint + ')';
-      ctx.beginPath(); ctx.arc(x, st.y, st.r, 0, 6.2832); ctx.fill();
-      if (st.r > 1.2) {  // the few brightest get a faint glow
-        ctx.globalAlpha = st.a * tw * .18;
-        ctx.beginPath(); ctx.arc(x, st.y, st.r * 3.2, 0, 6.2832); ctx.fill();
+      st.z -= v * dt;
+      if (st.z < .03) { seed(st, 1); continue; }
+      var k = 1 / st.z, sx = cx + (st.x + px) * k, sy = cy + (st.y + py) * k;
+      if (sx < -50 || sx > w + 50 || sy < -50 || sy > h + 50) { seed(st, 1); continue; }
+      var near = 1 - st.z, r = .25 + near * near * 1.9;
+      var a = Math.min(1, .15 + near * 1.1) * (reduce ? 1 : .7 + .3 * Math.sin(s * st.tw + st.phase));
+      ctx.globalAlpha = a;
+      if (streak) {
+        var z2 = st.z + Math.min(v, 1.6) * .07, k2 = 1 / z2;
+        ctx.strokeStyle = 'rgb(' + st.tint + ')'; ctx.lineWidth = Math.max(.6, r);
+        ctx.beginPath(); ctx.moveTo(cx + (st.x + px) * k2, cy + (st.y + py) * k2); ctx.lineTo(sx, sy); ctx.stroke();
+      } else {
+        ctx.fillStyle = 'rgb(' + st.tint + ')';
+        if (r < 1.1) ctx.fillRect(sx - r, sy - r, r * 2, r * 2);
+        else {
+          ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832); ctx.fill();
+          ctx.globalAlpha = a * .16; ctx.beginPath(); ctx.arc(sx, sy, r * 3.4, 0, 6.2832); ctx.fill();
+        }
       }
     }
     ctx.globalAlpha = 1;
   }
-
   function loop(t) { draw(t); raf = running ? requestAnimationFrame(loop) : 0; }
   function update() {
     var go = visible && !document.hidden && !reduce;
-    if (go && !running) { running = true; raf = requestAnimationFrame(loop); }
+    if (go && !running) { running = true; last = 0; raf = requestAnimationFrame(loop); }
     else if (!go) { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
   }
 
   build(); draw(performance.now());
-  if (reduce) {
-    window.addEventListener('resize', function () { build(); draw(0); });
-    return;
-  }
+  if (reduce) { window.addEventListener('resize', function () { build(); draw(0); }); return; }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; update(); }).observe(canvas);
   }
   document.addEventListener('visibilitychange', update);
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY, d = Math.abs(y - lastY); lastY = y;
+    if (visible) boost = Math.min(.9, boost + d * .0016);
+  }, { passive: true });
+  if (fine) {
+    var hero = canvas.closest('section');
+    hero.addEventListener('pointermove', function (e) {
+      var r = hero.getBoundingClientRect();
+      tpx = -((e.clientX - r.left) / r.width - .5) * 26; tpy = -((e.clientY - r.top) / r.height - .5) * 18;
+    });
+    hero.addEventListener('pointerleave', function () { tpx = tpy = 0; });
+  }
   var lastW = window.innerWidth, timer;
   window.addEventListener('resize', function () {
     clearTimeout(timer);
     timer = setTimeout(function () {
       if (Math.abs(window.innerWidth - lastW) < 2 && Math.abs(canvas.getBoundingClientRect().height - h) < 120) return;  // phone toolbar show/hide
-      lastW = window.innerWidth; build(); draw(performance.now());
+      lastW = window.innerWidth; build();
     }, 150);
   });
   update();
+})();
+
+/* Mars behind the final goal: points on a Fibonacci lattice (the golden angle spreads them evenly),
+   lit from one side, with polar caps, dark plains, a thin atmosphere and a ship on orbit. */
+(function () {
+  var canvas = document.querySelector('[data-ob-mars]');
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pts = [], w = 0, h = 0, dpr = 1, R = 0, running = false, visible = false, raf = 0, last = 0, rot = 0, orbit = 0;
+  var TILT = .44, L = [-.62, .42, .66];  // axial tilt (Mars: 25°) and the light direction
+  var ll = Math.hypot(L[0], L[1], L[2]); L = [L[0] / ll, L[1] / ll, L[2] / ll];
+
+  function build() {
+    var rect = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = rect.width; h = rect.height; R = Math.min(w, h) * .3;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = w < 400 ? 900 : 1700, ga = Math.PI * (3 - Math.sqrt(5));
+    pts = [];
+    for (var i = 0; i < n; i++) {
+      var y = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - y * y), th = i * ga;
+      var x = Math.cos(th) * r, z = Math.sin(th) * r, lat = Math.asin(y), lon = Math.atan2(z, x);
+      var alb = .5 + .3 * Math.sin(3 * lon + 1.3) * Math.cos(2 * lat) + .2 * Math.sin(5 * lon - 2 * lat + .7);
+      pts.push({ x: x, y: y, z: z, cap: Math.abs(y) > .88, dark: alb < .42 });
+    }
+  }
+  function orbitPoint(a) {  // a tilted ellipse around the planet
+    var ox = Math.cos(a) * R * 1.45, oz = Math.sin(a) * R * 1.45, oy = Math.sin(a) * R * .3;
+    return [w / 2 + ox, h / 2 - oy, oz];
+  }
+  function drawOrbit(front) {
+    ctx.beginPath();
+    for (var i = 0; i <= 120; i++) {
+      var p = orbitPoint(i / 120 * 6.2832);
+      if ((p[2] > 0) !== front) { ctx.moveTo(p[0], p[1]); continue; }
+      ctx.lineTo(p[0], p[1]);
+    }
+    ctx.strokeStyle = 'rgba(200,220,255,' + (front ? .35 : .12) + ')'; ctx.lineWidth = 1; ctx.stroke();
+  }
+  function drawShip(front) {
+    var p = orbitPoint(orbit);
+    if ((p[2] > 0) !== front) return;
+    for (var j = 1; j <= 14; j++) {  // the trail
+      var q = orbitPoint(orbit - j * .028);
+      ctx.globalAlpha = (1 - j / 14) * .55; ctx.fillStyle = '#cfe2ff';
+      ctx.beginPath(); ctx.arc(q[0], q[1], 1.6 * (1 - j / 16), 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1; ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(p[0], p[1], 2.4, 0, 6.2832); ctx.fill();
+    ctx.globalAlpha = .25; ctx.beginPath(); ctx.arc(p[0], p[1], 8, 0, 6.2832); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  function draw(now) {
+    var dt = last ? Math.min((now - last) / 1000, .05) : 0; last = now;
+    rot += dt * .11; orbit += dt * .42;
+    var cx = w / 2, cy = h / 2, cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(TILT), stl = Math.sin(TILT);
+    ctx.clearRect(0, 0, w, h);
+    // atmosphere: a warm glow on the lit side
+    var g = ctx.createRadialGradient(cx - R * .25, cy - R * .2, R * .9, cx, cy, R * 1.35);
+    g.addColorStop(0, 'rgba(255,125,75,.28)'); g.addColorStop(1, 'rgba(255,120,70,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.35, 0, 6.2832); ctx.fill();
+    drawOrbit(false); drawShip(false);
+    // the body: a dark red sphere lit from the upper left, so the points sit on a solid planet
+    var body = ctx.createRadialGradient(cx + L[0] * R * .45, cy - L[1] * R * .45, R * .05, cx, cy, R);
+    body.addColorStop(0, '#7a2e18'); body.addColorStop(.55, '#3a140b'); body.addColorStop(1, '#0d0504');
+    ctx.fillStyle = body; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.fill();
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      var x = p.x * cr - p.z * sr, z1 = p.x * sr + p.z * cr;
+      var y = p.y * ct - z1 * stl, z = p.y * stl + z1 * ct;
+      if (z < -.05) continue;
+      var lit = Math.max(0, x * L[0] + y * L[1] + z * L[2]);
+      var b = .22 + .78 * lit, a = (.4 + .6 * z) * b * 1.25, size = (.8 + z * 1.1) * (R / 120);
+      ctx.globalAlpha = Math.min(1, a);
+      ctx.fillStyle = p.cap ? '#eef3ff' : (p.dark ? '#a8482a' : '#ff8a57');
+      ctx.fillRect(cx + x * R - size / 2, cy - y * R - size / 2, size, size);
+    }
+    ctx.globalAlpha = 1;
+    drawOrbit(true); drawShip(true);
+  }
+  function loop(t) { draw(t); raf = running ? requestAnimationFrame(loop) : 0; }
+  function update() {
+    var go = visible && !document.hidden && !reduce;
+    if (go && !running) { running = true; last = 0; raf = requestAnimationFrame(loop); }
+    else if (!go) { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+  }
+  build(); draw(performance.now());
+  if (reduce) return;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; update(); }).observe(canvas);
+  }
+  document.addEventListener('visibilitychange', update);
+  var lastW = window.innerWidth;
+  window.addEventListener('resize', function () {
+    if (Math.abs(window.innerWidth - lastW) < 2) return;
+    lastW = window.innerWidth; build(); draw(performance.now());
+  });
+})();
+
+/* HUD touches: section captions decode, headings catch a beam of light, cards glow under the pointer.
+   None of it changes sizes: the decoding copy lies over the real text, the beam is a background. */
+(function () {
+  var root = document.querySelector('[data-obsidian]');
+  if (!root || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#/<>+*';
+
+  function decode(el) {
+    var text = el.textContent, color = getComputedStyle(el).color;
+    var span = document.createElement('span');
+    span.className = 'ob-decode'; span.setAttribute('aria-hidden', 'true'); span.style.color = color;
+    el.classList.add('ob-decoding'); el.appendChild(span);
+    var t0 = performance.now(), dur = 650 + text.length * 22, frame = 0;
+    (function step(now) {
+      var p = Math.min(1, (now - t0) / dur), shown = Math.floor(p * text.length * 1.15);
+      if (frame++ % 2 === 0) {
+        var out = '';
+        for (var i = 0; i < text.length; i++) {
+          var ch = text.charAt(i);
+          out += (i < shown || ch === ' ' || ch === '·') ? ch : GLYPHS.charAt((Math.random() * GLYPHS.length) | 0);
+        }
+        span.textContent = out;
+      }
+      if (p < 1) requestAnimationFrame(step);
+      else { span.remove(); el.classList.remove('ob-decoding'); }
+    })(t0);
+  }
+  var caps = root.querySelectorAll('.ob-section p[class*="tracking-[0.3em]"]');
+  var capIO = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { capIO.unobserve(e.target); decode(e.target); } });
+  }, { threshold: 1, rootMargin: '0px 0px -12% 0px' });
+  caps.forEach(function (el) { capIO.observe(el); });
+
+  var heads = root.querySelectorAll('h2.font-brand:not(.ob-metal-text)');
+  var headIO = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { headIO.unobserve(e.target); e.target.classList.add('is-shone'); } });
+  }, { threshold: .9, rootMargin: '0px 0px -15% 0px' });
+  heads.forEach(function (h) { h.classList.add('ob-shine'); headIO.observe(h); });
+
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    root.addEventListener('pointermove', function (e) {
+      var card = e.target.closest && e.target.closest('.ob-card');
+      if (!card) return;
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, { passive: true });
+  }
 })();
