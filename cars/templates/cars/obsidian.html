@@ -7,6 +7,8 @@
 {% block og_description %}{{ o.description }}{% endblock %}
 {% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'img/obsidian/og.jpg' %}{% endblock %}
 {% block twitter_card %}summary_large_image{% endblock %}
+{% block extra_head %}<link rel="preload" href="{% static 'fonts/manrope-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>{% if LANG == 'ru' %}
+    <link rel="preload" href="{% static 'fonts/manrope-cyrillic-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>{% endif %}{% endblock %}
 {% block content %}
 <div class="obsidian" data-obsidian>
 {% with ui=o.ui %}
