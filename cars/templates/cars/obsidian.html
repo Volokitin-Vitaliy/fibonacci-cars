@@ -3,7 +3,7 @@
 {% comment %}Obsidian investment project. Linked from the footer only: not in the sitemap, noindex (see cars/obsidian.py).{% endcomment %}
 {% block title %}{{ o.title }}{% endblock %}
 {% block meta_description %}{{ o.description }}{% endblock %}
-{% block og_title %}OBSIDIAN — {{ o.tagline }}{% endblock %}
+{% block og_title %}OBSIDIAN — {{ o.tagline.0 }} {{ o.tagline.1 }}{% endblock %}
 {% block og_description %}{{ o.description }}{% endblock %}
 {% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'img/obsidian/og.jpg' %}{% endblock %}
 {% block twitter_card %}summary_large_image{% endblock %}
@@ -17,7 +17,7 @@
     <div class="absolute inset-0 pointer-events-none ob-space" aria-hidden="true"></div>
     <canvas class="absolute inset-0 w-full h-full pointer-events-none ob-stars" data-ob-stars aria-hidden="true"></canvas>
     <div class="absolute inset-x-0 bottom-0 pointer-events-none ob-horizon" aria-hidden="true"></div>
-    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-16 sm:pb-24 text-center flex flex-col items-center">
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-12 sm:pt-16 sm:pb-14 text-center flex flex-col items-center">
         <p class="ob-in text-xs sm:text-sm uppercase tracking-[0.35em] text-neutral-400">{{ o.eyebrow }}</p>
         <h1 class="ob-logo ob-in mt-4 w-full max-w-[25rem] sm:max-w-[40rem]" data-ob-tilt>
             <span class="ob-halo" aria-hidden="true"></span>
@@ -25,8 +25,8 @@
             <span class="ob-glint" aria-hidden="true"></span>
             <span class="ob-sparkle" aria-hidden="true"></span>
         </h1>
-        <p class="ob-in mt-4 max-w-2xl text-xl sm:text-2xl text-neutral-200 font-light" style="animation-delay:.25s">{{ o.tagline }}</p>
-        <p class="ob-in ob-mission mt-5" style="animation-delay:.32s"><span>{{ o.mission.0 }}</span> <span class="text-white">{{ o.mission.1 }}</span></p>
+        <p class="ob-in mt-4 max-w-2xl text-xl sm:text-2xl text-neutral-200 font-light" style="animation-delay:.25s"><span class="block">{{ o.tagline.0 }}</span><span class="block text-neutral-400">{{ o.tagline.1 }}</span></p>
+        <p class="ob-in ob-mission mt-5" style="animation-delay:.32s">{% for line in o.mission %}<span class="block{% if forloop.last %} text-white{% elif not forloop.first %} text-neutral-300{% endif %}">{{ line }}</span>{% endfor %}</p>
         <ul class="ob-in mt-8 flex flex-wrap justify-center gap-2" style="animation-delay:.4s">
             {% for chip in o.chips %}<li class="px-3.5 py-1.5 rounded-full border border-white/15 bg-white/[0.03] text-sm text-neutral-300">{{ chip }}</li>{% endfor %}
         </ul>
@@ -57,7 +57,7 @@
 {# Story: the lines light up one by one as you scroll; the suit read-out follows them #}
 <section id="story" class="ob-section relative bg-black">
     <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true"><div class="absolute -right-40 -top-40 w-[28rem] h-[28rem] sm:w-[36rem] sm:h-[36rem] rounded-full border border-white/15 ob-planet"></div></div>
-    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 grid lg:grid-cols-[minmax(0,1fr)_17rem] gap-x-14">
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-14 sm:pb-24 grid lg:grid-cols-[minmax(0,1fr)_17rem] gap-x-14">
         <p class="text-xs uppercase tracking-[0.3em] text-neutral-400 lg:col-span-2">{{ o.story_eyebrow }}</p>
         <aside class="ob-hud" data-ob-hud aria-label="{{ ui.hud_title }}"
                data-label-ok="{{ ui.ok }}" data-label-adjusting="{{ ui.adjusting }}">
@@ -71,7 +71,7 @@
         </aside>
         <div class="ob-story lg:row-start-2">
             {% for line, t in o.story_states %}
-            <p class="ob-line{% if forloop.last %} ob-line-end{% endif %}" data-story-line
+            <p class="ob-line{% if forloop.first %} ob-line-first{% endif %}{% if forloop.last %} ob-line-end{% endif %}" data-story-line
                data-pulse="{{ t.pulse }}" data-hands="{{ t.hands }}" data-outside="{{ t.outside }}" data-oxygen="{{ t.oxygen }}" data-state="{{ t.state }}">{{ line }}</p>
             {% endfor %}
             <p class="mt-4 max-w-2xl text-neutral-300 text-lg">{{ o.story_note }}</p>
