@@ -26,6 +26,7 @@
             <span class="ob-sparkle" aria-hidden="true"></span>
         </h1>
         <p class="ob-in mt-4 max-w-2xl text-xl sm:text-2xl text-neutral-200 font-light" style="animation-delay:.25s">{{ o.tagline }}</p>
+        <p class="ob-in ob-mission mt-5" style="animation-delay:.32s"><span>{{ o.mission.0 }}</span> <span class="text-white">{{ o.mission.1 }}</span></p>
         <ul class="ob-in mt-8 flex flex-wrap justify-center gap-2" style="animation-delay:.4s">
             {% for chip in o.chips %}<li class="px-3.5 py-1.5 rounded-full border border-white/15 bg-white/[0.03] text-sm text-neutral-300">{{ chip }}</li>{% endfor %}
         </ul>
@@ -65,7 +66,7 @@
                 <div><span class="ob-hud-label">{{ ui.pulse }}</span><span class="ob-hud-value"><span class="ob-heart" data-hud-heart aria-hidden="true">♥</span><span data-hud="pulse">74</span><small>{{ ui.bpm }}</small></span></div>
                 <div><span class="ob-hud-label">{{ ui.hands }}</span><span class="ob-hud-value"><span data-hud="hands">32</span><small>°C</small></span></div>
                 <div><span class="ob-hud-label">{{ ui.outside }}</span><span class="ob-hud-value"><span data-hud="outside">−63</span><small>°C</small></span></div>
-                <div><span class="ob-hud-label">{{ ui.oxygen }}</span><span class="ob-hud-value"><span data-hud="oxygen">40</span><small>{{ ui.min }}</small></span></div>
+                <div><span class="ob-hud-label">{{ ui.oxygen }}</span><span class="ob-hud-value"><span data-hud="oxygen">90</span><small>{{ ui.min }}</small></span></div>
             </div>
         </aside>
         <div class="ob-story lg:row-start-2">
@@ -100,13 +101,30 @@
         <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.solution_eyebrow }}</p>
         <h2 class="font-brand mt-3 text-2xl sm:text-4xl">{{ o.solution_title }}</h2>
         <div class="mt-10 grid gap-6 lg:gap-10 lg:grid-cols-[minmax(0,26rem)_1fr] items-start" data-ob-systems>
-            <figure class="ob-suit" data-reveal>
-                <img src="{% static 'img/obsidian/concept-women.webp' %}" width="1400" height="1400" alt="{{ o.solution_title }}" loading="lazy" decoding="async">
-                {% for color, title, text, spot in o.systems_spots %}
-                <button type="button" class="ob-spot{% if forloop.first %} is-on{% endif %}" style="left: {{ spot.0 }}%; top: {{ spot.1 }}%; --c: {{ color }}" data-system="{{ forloop.counter0 }}" aria-label="{{ title }}"><span></span></button>
-                {% endfor %}
-            </figure>
-            <div>
+            <div class="min-w-0">
+                <figure class="ob-suit" data-reveal>
+                    <img src="{% static 'img/obsidian/concept-women.webp' %}" width="1400" height="1400" alt="{{ o.solution_title }}" loading="lazy" decoding="async">
+                    {% for color, title, text, spot in o.systems_spots %}
+                    <button type="button" class="ob-spot{% if forloop.first %} is-on{% endif %}" style="left: {{ spot.0 }}%; top: {{ spot.1 }}%; --c: {{ color }}" data-system="{{ forloop.counter0 }}" aria-label="{{ title }}"><span>{{ forloop.counter }}</span></button>
+                    {% endfor %}
+                </figure>
+                {% comment %}Phones: names and the description sit right under the picture, so nothing has to be scrolled.
+                   All five descriptions share one grid cell, so the box is as tall as the longest and never jumps.{% endcomment %}
+                <div class="ob-sys-tabs lg:hidden" data-ob-sys-tabs>
+                    {% for color, title, text, spot in o.systems_spots %}
+                    <button type="button" class="ob-sys-tab{% if forloop.first %} is-on{% endif %}" style="--c: {{ color }}" data-system="{{ forloop.counter0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"><b>{{ forloop.counter }}</b>{{ title }}</button>
+                    {% endfor %}
+                </div>
+                <div class="ob-sys-caption lg:hidden" aria-live="polite">
+                    {% for color, title, text, spot in o.systems_spots %}
+                    <div class="ob-sys-cap{% if forloop.first %} is-on{% endif %}" style="--c: {{ color }}" data-system-cap="{{ forloop.counter0 }}">
+                        <p class="font-semibold text-white"><span class="ob-sys-cap-n">0{{ forloop.counter }}</span>{{ title }}</p>
+                        <p class="mt-1.5 text-[0.95rem] leading-relaxed text-neutral-300">{{ text }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="hidden lg:block">
                 <p class="text-sm text-neutral-500 mb-4">{{ ui.systems_hint }}</p>
                 <div class="grid gap-2.5">
                     {% for color, title, text, spot in o.systems_spots %}
@@ -136,6 +154,47 @@
     <p class="mt-6 max-w-3xl text-sm text-neutral-500">{{ o.concept_note }}</p>
 </section>
 
+{# Final goal: the spacesuit, with the physics behind it and what is still unsolved #}
+<section id="goal" class="ob-section ob-goal relative overflow-hidden border-y border-white/10">
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
+        {% with g=o.goal %}
+        <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ g.eyebrow }}</p>
+        <h2 class="font-brand mt-3 text-4xl sm:text-6xl leading-none ob-metal-text" style="--c: #ffffff">{{ g.title }}</h2>
+        <p class="mt-6 max-w-3xl text-lg text-neutral-300 leading-relaxed">{{ g.lead }}</p>
+
+        <div class="ob-compare mt-12" data-ob-compare data-reveal>
+            <p class="text-sm text-neutral-400">{{ g.compare_title }}</p>
+            {% for name, kg, label in g.compare %}
+            <div class="ob-compare-row{% if forloop.last %} is-ours{% endif %}">
+                <span class="ob-compare-name">{{ name }}</span>
+                <span class="ob-compare-bar"><span style="--v: {% widthratio kg 118 1000 %}"></span></span>
+                <span class="ob-compare-val font-brand">{{ label }}</span>
+            </div>
+            {% endfor %}
+            <p class="mt-3 text-sm text-neutral-500">{{ g.compare_note }}</p>
+        </div>
+
+        <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {% for big, label, text in g.numbers %}
+            <div class="ob-card" data-reveal style="transition-delay: {% widthratio forloop.counter0 1 90 %}ms">
+                <p class="font-brand text-3xl sm:text-4xl text-white">{{ big }}</p>
+                <p class="mt-2 text-xs uppercase tracking-widest text-[#b9bec5]">{{ label }}</p>
+                <p class="mt-3 text-sm text-neutral-400 leading-relaxed">{{ text }}</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="ob-open mt-12" data-reveal>
+            <h3 class="font-semibold text-lg text-white">{{ g.open_title }}</h3>
+            <ul class="mt-4 grid gap-3 sm:grid-cols-3">
+                {% for item in g.open %}<li class="flex gap-3 text-neutral-300"><span class="ob-open-n font-brand">{{ forloop.counter }}</span><span>{{ item }}</span></li>{% endfor %}
+            </ul>
+            <p class="mt-6 text-neutral-400 leading-relaxed">{{ g.open_note }}</p>
+        </div>
+        {% endwith %}
+    </div>
+</section>
+
 {# Reality check: a table on computers, cards on phones #}
 <section id="reality" class="ob-section max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
     <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.reality_eyebrow }}</p>
@@ -160,12 +219,17 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
         <p class="text-xs uppercase tracking-[0.3em] text-neutral-400">{{ o.principles_eyebrow }}</p>
         <h2 class="font-brand mt-3 text-2xl sm:text-4xl">{{ o.principles_title }}</h2>
-        <ol class="ob-steps mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {% for step, text in o.principles %}
-            <li class="ob-card" data-reveal style="transition-delay: {% widthratio forloop.counter0 1 90 %}ms">
+        <p class="mt-4 max-w-2xl text-neutral-400 leading-relaxed">{{ o.principles_intro }}</p>
+        {# each step: what the rule says, then what it means for Obsidian #}
+        <ol class="ob-steps mt-10 grid gap-3">
+            {% for step, rule, text in o.principles %}
+            <li class="ob-card lg:grid lg:grid-cols-[3.5rem_16rem_1fr] lg:gap-8 lg:items-start" data-reveal style="transition-delay: {% widthratio forloop.counter0 1 90 %}ms">
                 <p class="ob-num">{{ forloop.counter }}</p>
-                <h3 class="mt-3 font-semibold">{{ step }}</h3>
-                <p class="mt-2 text-sm text-neutral-400 leading-relaxed">{{ text }}</p>
+                <div class="mt-3 lg:mt-0">
+                    <h3 class="font-semibold text-lg text-white">{{ step }}</h3>
+                    <p class="mt-1 text-sm text-neutral-500 leading-relaxed">{{ rule }}</p>
+                </div>
+                <p class="mt-3 lg:mt-0 text-[0.95rem] text-neutral-300 leading-relaxed">{{ text }}</p>
             </li>
             {% endfor %}
         </ol>
@@ -237,11 +301,11 @@
         <span class="ob-here"><span class="ob-here-dot" aria-hidden="true"></span>{{ ui.here }}</span>
         <ol class="ob-timeline-steps">
             {% for when, title, items in o.roadmap %}
-            <li data-reveal style="transition-delay: {% widthratio forloop.counter0 1 120 %}ms">
+            <li data-reveal class="{% if forloop.last %}is-goal{% endif %}" style="transition-delay: {% widthratio forloop.counter0 1 80 %}ms">
                 <span class="ob-timeline-dot" aria-hidden="true"></span>
                 <p class="text-sm font-semibold text-[#b9bec5]">{{ when }}</p>
                 <h3 class="mt-2 font-brand text-lg">{{ title }}</h3>
-                <ul class="mt-3 space-y-1.5 text-sm text-neutral-400">
+                <ul class="mt-3 space-y-2 text-[0.95rem] sm:text-sm leading-snug text-neutral-300">
                     {% for item in items %}<li class="flex gap-2"><span class="text-neutral-600">—</span><span>{{ item }}</span></li>{% endfor %}
                 </ul>
             </li>
