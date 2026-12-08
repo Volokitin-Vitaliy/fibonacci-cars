@@ -495,6 +495,7 @@ fieldset { min-width: 0; }
 .ob-story { padding-bottom: 2rem; }
 .ob-line { font-family: 'Unbounded', 'Inter', sans-serif; font-weight: 600; font-size: clamp(1.25rem, 4.4vw, 2rem); line-height: 1.3;
     min-height: 34vh; min-height: 34svh; display: flex; align-items: center; max-width: 46rem; color: rgba(255,255,255,.16); transition: color .6s ease, transform .6s ease; transform: translateX(-6px); }
+.ob-line-first { min-height: 15vh; min-height: 15svh; align-items: flex-end; }
 .ob-line.is-on { color: #fff; transform: none; }
 .ob-line.is-past { color: rgba(255,255,255,.42); transform: none; }
 .ob-line-end.is-on { text-shadow: 0 0 30px rgba(255,255,255,.35); }
@@ -570,6 +571,7 @@ fieldset { min-width: 0; }
 .ob-status-now { background: #fff; color: #000; }
 .ob-status-mid { background: rgba(255,255,255,.15); color: #fff; }
 .ob-status-far { border: 1px solid rgba(255,255,255,.2); color: #9a9fa6; }
+@media (max-width: 639px) { .ob-status { white-space: normal; max-width: 100%; } }
 
 /* Market growth: two bars drawn from the numbers in the text */
 .ob-growth { margin-top: .9rem; display: grid; gap: .45rem; }

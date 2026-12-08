@@ -29,8 +29,8 @@ CONTENT = {
         'title': 'Obsidian — adaptive tech apparel',
         'description': 'Obsidian: from a smart suit for extreme work on Earth to a spacesuit you wear like skin. Investment project.',
         'eyebrow': 'Investment project',
-        'tagline': 'Clothing for a multiplanetary species.',
-        'mission': ('Today: a smart suit for extreme work on Earth.', 'The goal: replace the spacesuit with a second skin.'),
+        'tagline': ('Humanity’s second skin.', 'From Earth to Mars.'),
+        'mission': ('Today: a smart suit for extreme work on Earth.', 'Next: everyday smart clothing for a multiplanetary species.', 'The goal: replace the spacesuit with a second skin.'),
         'chips': ['Health monitoring', 'Active heating & cooling', 'Adaptive one-size fit',
                   'Impact protection', 'Satellite link + AI'],
         'invest': {
@@ -221,8 +221,8 @@ CONTENT = {
         'title': 'Obsidian — адаптивная техно-одежда',
         'description': 'Obsidian: от умного костюма для экстремальной работы на Земле — к скафандру, который носится как вторая кожа. Инвестиционный проект.',
         'eyebrow': 'Инвестиционный проект',
-        'tagline': 'Одежда для мультипланетного вида.',
-        'mission': ('Сегодня — умный костюм для экстремальной работы на Земле.', 'Цель — заменить скафандр второй кожей.'),
+        'tagline': ('Вторая кожа человечества.', 'От Земли до Марса.'),
+        'mission': ('Сегодня — умный костюм для экстремальной работы на Земле.', 'Дальше — повседневная умная одежда для мультипланетного вида.', 'Цель — заменить скафандр второй кожей.'),
         'chips': ['Мониторинг здоровья', 'Активный обогрев и охлаждение', 'Один размер на любую фигуру',
                   'Защита от ударов', 'Спутниковая связь и ИИ'],
         'invest': {

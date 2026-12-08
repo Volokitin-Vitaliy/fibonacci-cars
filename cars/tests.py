@@ -1878,8 +1878,8 @@ class ObsidianPageTests(TestCase):
         from django.utils import translation as django_translation
         # Opening the /ru/ page leaves Russian active in this thread; later tests expect English.
         self.addCleanup(django_translation.activate, settings.LANGUAGE_CODE)
-        for url, text in (('/en/projects/obsidian/', 'Clothing for a multiplanetary species.'),
-                          ('/ru/projects/obsidian/', 'Одежда для мультипланетного вида.')):
+        for url, text in (('/en/projects/obsidian/', 'everyday smart clothing for a multiplanetary species.'),
+                          ('/ru/projects/obsidian/', 'повседневная умная одежда для мультипланетного вида.')):
             page = self.client.get(url, HTTP_USER_AGENT='Mozilla/5.0 (iPhone) Safari')
             self.assertEqual(page.status_code, 200)
             self.assertContains(page, 'OBSIDIAN')
