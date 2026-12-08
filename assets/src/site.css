@@ -653,10 +653,10 @@ fieldset { min-width: 0; }
 .ob-holo i:nth-child(5) { bottom: .7rem; right: .7rem; border-bottom-width: 2px; border-right-width: 2px; }
 .ob-spot { z-index: 2; }
 /* Headings: a beam of light runs across once when they come on screen */
-.ob-shine { background: linear-gradient(100deg, #fff 0 42%, #cfe6ff 47%, #fff 50%, #cfe6ff 53%, #fff 58% 100%) 130% 0 / 260% 100% no-repeat;
+.ob-shine { background: linear-gradient(100deg, rgba(185,220,255,0), rgba(185,220,255,.9) 50%, rgba(185,220,255,0)) -70% 0 / 35% 100% no-repeat, linear-gradient(#fff, #fff);
     -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ob-shine.is-shone { animation: ob-shine 1.6s cubic-bezier(.3,.6,.3,1) both; }
-@keyframes ob-shine { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+@keyframes ob-shine { from { background-position: -70% 0, 0 0; } to { background-position: 170% 0, 0 0; } }
 /* Captions decode like a HUD: the real text keeps its place, the scrambled copy lies on top */
 .ob-decoding { position: relative; color: transparent !important; }
 .ob-decode { position: absolute; inset: 0; white-space: nowrap; overflow: hidden; pointer-events: none; }
