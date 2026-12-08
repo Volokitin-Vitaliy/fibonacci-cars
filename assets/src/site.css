@@ -594,7 +594,7 @@ fieldset { min-width: 0; }
     .ob-timeline-line { left: 0; right: 0; top: 4.15rem; bottom: auto; width: auto; height: 2px; }
     .ob-timeline-line span { background: linear-gradient(90deg, #fff, #6b7079); transform-origin: left; transform: scaleX(0); }
     .ob-timeline.is-on .ob-timeline-line span { transform: scaleX(1); }
-    .ob-timeline-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; padding-left: 0; padding-top: 2rem; }
+    .ob-timeline-steps { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; padding-left: 0; padding-top: 2rem; }
     .ob-timeline-dot { left: 0; top: -2.45rem; }
 }
 
@@ -620,3 +620,25 @@ fieldset { min-width: 0; }
     .ob-line { transition: none; }
     .ob-budget span, .ob-growth-bar span, .ob-timeline-line span { transition: none; transform: none !important; }
 }
+
+/* Hero: today -> the goal */
+.ob-mission { max-width: 40rem; font-size: .98rem; line-height: 1.6; color: #9a9fa6; }
+@media (min-width: 640px) { .ob-mission { font-size: 1.05rem; } }
+/* Final goal: a darker stage with a cold glow, the mass comparison bars fill in */
+.ob-goal { background: radial-gradient(ellipse 70% 60% at 85% 0%, rgba(150,170,210,.12), transparent 70%), radial-gradient(ellipse 60% 50% at 0% 100%, rgba(255,255,255,.05), transparent 70%), #050507; }
+.ob-compare { max-width: 46rem; }
+.ob-compare-row { display: grid; grid-template-columns: 8.5rem 1fr 4.5rem; align-items: center; gap: .9rem; margin-top: .8rem; }
+.ob-compare-name { font-size: .9rem; color: #9a9fa6; }
+.ob-compare-row.is-ours .ob-compare-name { color: #fff; font-weight: 600; }
+.ob-compare-bar { height: .85rem; border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; }
+.ob-compare-bar span { display: block; height: 100%; width: calc(var(--v) / 10 * 1%); border-radius: inherit; background: #6b7079; transform-origin: left; transform: scaleX(0); transition: transform 1.4s cubic-bezier(.2,.7,.2,1); }
+.ob-compare-row.is-ours .ob-compare-bar span { background: linear-gradient(90deg, #fff, #b9bec5); box-shadow: 0 0 18px rgba(255,255,255,.35); transition-delay: .35s; }
+.ob-compare.is-on .ob-compare-bar span { transform: scaleX(1); }
+.ob-compare-val { text-align: right; font-size: 1rem; color: #fff; white-space: nowrap; }
+@media (max-width: 639px) { .ob-compare-row { grid-template-columns: 6.6rem 1fr 3.6rem; gap: .6rem; } .ob-compare-name { font-size: .8rem; } .ob-compare-val { font-size: .85rem; } }
+.ob-open { border: 1px solid rgba(255,255,255,.1); border-radius: 1.25rem; padding: 1.5rem; background: rgba(255,255,255,.025); }
+.ob-open-n { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 999px; display: grid; place-items: center; font-size: .75rem; border: 1px solid rgba(255,255,255,.25); color: #fff; }
+/* the last phase on the time line is the goal */
+.ob-timeline-steps > li.is-goal h3 { color: #fff; text-shadow: 0 0 24px rgba(255,255,255,.35); }
+.ob-timeline-steps > li.is-goal .ob-timeline-dot { background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.15), 0 0 18px rgba(255,255,255,.6); }
+@media (prefers-reduced-motion: reduce) { .ob-compare-bar span { transform: none; transition: none; } }

@@ -90,7 +90,7 @@
     });
     el.parentNode.insertBefore(box, el);
   });
-  onView(root.querySelectorAll('.ob-growth, [data-ob-budget], [data-ob-timeline]'), function (el) { el.classList.add('is-on'); }, { threshold: 0.4 });
+  onView(root.querySelectorAll('.ob-growth, [data-ob-budget], [data-ob-timeline], [data-ob-compare]'), function (el) { el.classList.add('is-on'); }, { threshold: 0.4 });
 
   /* ---- Story: each line lights up in turn; the suit read-out follows ---- */
   var hud = root.querySelector('[data-ob-hud]');
