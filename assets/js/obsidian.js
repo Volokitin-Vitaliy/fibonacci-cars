@@ -95,7 +95,7 @@
   /* ---- Story: each line lights up in turn; the suit read-out follows ---- */
   var hud = root.querySelector('[data-ob-hud]');
   var lines = root.querySelectorAll('[data-story-line]');
-  var shown = { pulse: 74, hands: 32, outside: -63, oxygen: 40 };
+  var shown = { pulse: 74, hands: 32, outside: -63, oxygen: 96 };
   function tween(key, to) {
     var el = hud.querySelector('[data-hud="' + key + '"]'), from = shown[key];
     shown[key] = to;

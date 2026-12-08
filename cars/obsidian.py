@@ -57,10 +57,10 @@ CONTENT = {
             'Outside the habitat: −63 °C. A dust storm is rolling in.',
             'Engineer Alex Carter has 40 minutes to repair a solar array.',
             'His heart rate climbs and his fingers start to freeze. The suit catches it before he does: '
-            'it warms his hands and tells mission control he needs 10 more minutes of oxygen.',
+            'it warms his hands and warns mission control that at this heart rate his oxygen will run out 20 minutes sooner.',
         ],
         'story_end': 'He makes it back. No rescue needed.',
-        'story_note': 'That suit doesn’t exist yet. We’re building it.',
+        'story_note': 'That suit doesn’t exist yet. On Mars, Obsidian is the smart layer under the pressure suit; on Earth, it is the suit itself. We’re building it.',
         'problem_eyebrow': 'The problem',
         'problem_title': 'The weakest part of every mission is the human body.',
         'problems': [
@@ -103,7 +103,7 @@ CONTENT = {
         'principles': [
             ('Question', 'Does a worker need a full spacesuit? No. They need a stable core temperature and someone watching their vitals.'),
             ('Delete', 'No separate tracker, heater, vest or radio. One battery, one computer, one antenna.'),
-            ('Simplify', 'At rest the body produces ~100 W. Insulation keeps that heat in; active heating only covers the shortfall.'),
+            ('Simplify', 'At work the body produces ~300 W. Insulation keeps that heat in; active heat goes only where the body can’t keep up: hands and feet.'),
             ('Accelerate', 'A new prototype every 6–8 weeks. Test to failure, fix, repeat.'),
             ('Automate', 'Automate production only once the design stops changing.'),
         ],
@@ -133,13 +133,13 @@ CONTENT = {
         'roadmap': [
             ('Phase 0 · H1 2027', 'Foundation', ['Core team of 12', 'Provisional patents', 'Lab samples of each layer', 'Demo video']),
             ('Phase 1 · 2027–2028', 'Prototype V1', ['Sensors + heating + cooling + link', 'Climate chamber: −40 / +50 °C', 'Field tests: Arctic and desert']),
-            ('Phase 2 · 2028–2029', 'Pilots', ['100–500 suits for rescue teams and industry', 'Safety certification', 'Space-crew trials (proposed)']),
+            ('Phase 2 · 2028–2029', 'Pilots', ['600 pilot suits for rescue teams and industry', 'Safety certification', 'Space-crew trials (proposed)']),
             ('Phase 3 · 2030+', 'Scale', ['Series production', 'Moon and Mars crew kits', 'Protection & adaptive-fit layers', 'Consumer line']),
         ],
         'vision_eyebrow': 'Long-term vision',
         'vision': [
-            ('2027', '#FFFFFF', 'The first suit', 'A working V1 that keeps a person safe and monitored from −40 °C to +50 °C. Proven in the field.'),
-            ('2030', '#B9BEC5', 'Standard gear', 'The default kit for rescue teams, remote industrial sites and space crews.'),
+            ('2028', '#FFFFFF', 'The first suit', 'A working V1 that keeps a person safe and monitored from −40 °C to +50 °C, tested in the Arctic and the desert.'),
+            ('2030', '#B9BEC5', 'Series production', '12,000 suits a year for rescue teams, remote industrial sites and space crews.'),
             ('2035', '#9EA4AC', 'A second skin for Mars', 'Everyday clothing for settlers on Mars and the Moon, and a mass-market health garment on Earth.'),
         ],
         'ask_eyebrow': 'The ask',
@@ -150,9 +150,9 @@ CONTENT = {
         'physics_eyebrow': 'The physics',
         'physics_title': 'Why we don’t heat the whole body',
         'physics': [
-            ('At −40 °C, 3.5 clo insulation', '242 W', '#FFFFFF', 'lost through the clothing (Q = A·ΔT / R). The body makes ~100 W at rest and ~20 W of it leaves with the breath, so the gap is ~160 W.'),
-            ('Naive design', '4.8 kg', '#6F757D', 'of batteries to heat the whole body through an 8-hour shift. Nobody would wear that.'),
-            ('Obsidian V1', '1.4 kg', '#9EA4AC', 'Insulation does most of the work; just 25 W goes to the hands, feet and core. 254 Wh usable from three 100 Wh packs, each allowed in carry-on.'),
+            ('At rest, −40 °C, 3.5 clo', '242 W', '#FFFFFF', 'lost through the clothing (Q = A·ΔT / R, A = 1.8 m², skin 33 °C). The body makes ~100 W at rest and ~20 W of it leaves with the breath, so ~160 W is missing.'),
+            ('Heating the whole body', '7 kg', '#6F757D', 'of batteries: 160 W × 8 h ≈ 1.3 kWh per shift. Nobody would wear that.'),
+            ('Obsidian V1', '1.4 kg', '#9EA4AC', 'At work the body makes ~300 W, enough to keep the core warm under this insulation. Hands and feet freeze first, so 25 W goes only there: 200 Wh per shift from three 100 Wh packs, each allowed in carry-on.'),
         ],
         'units_eyebrow': 'Unit economics',
         'units_title': 'Unit cost falls 3× with volume',
@@ -217,10 +217,10 @@ CONTENT = {
             'За стеной базы −63 °C. Надвигается пылевая буря.',
             'У инженера Алекса Картера 40 минут, чтобы починить солнечную панель.',
             'У Алекса растёт пульс, начинают мёрзнуть пальцы. Костюм замечает это раньше него: '
-            'согревает ему руки и передаёт в центр управления, что Алексу нужно ещё 10 минут кислорода.',
+            'согревает ему руки и предупреждает центр управления, что при таком пульсе кислорода хватит на 20 минут меньше.',
         ],
         'story_end': 'Алекс возвращается на базу. Спасать никого не пришлось.',
-        'story_note': 'Такого костюма пока нет. Мы его создаём.',
+        'story_note': 'Такого костюма пока нет. На Марсе Obsidian — умный слой под скафандром, на Земле — сам костюм. Мы его создаём.',
         'problem_eyebrow': 'Проблема',
         'problem_title': 'Самое слабое звено любой миссии — человеческое тело.',
         'problems': [
@@ -263,7 +263,7 @@ CONTENT = {
         'principles': [
             ('Оспорить', 'Нужен ли рабочему полноценный скафандр? Нет. Ему нужны стабильная температура тела и постоянный контроль самочувствия.'),
             ('Удалить', 'Никаких отдельных трекеров, грелок, жилетов и раций. Одна батарея, один компьютер, одна антенна.'),
-            ('Упростить', 'В покое тело вырабатывает ~100 Вт. Утеплитель удерживает это тепло, а обогрев лишь восполняет недостающее.'),
+            ('Упростить', 'За работой тело вырабатывает ~300 Вт. Утеплитель удерживает это тепло, а обогрев идёт только туда, где тело не справляется: на кисти и стопы.'),
             ('Ускорить', 'Новый прототип каждые 6–8 недель. Испытываем до поломки, исправляем, повторяем.'),
             ('Автоматизировать', 'Производство автоматизируем, только когда конструкция перестанет меняться.'),
         ],
@@ -293,13 +293,13 @@ CONTENT = {
         'roadmap': [
             ('Фаза 0 · 1-е полугодие 2027', 'Фундамент', ['Ядро команды: 12 человек', 'Предварительные патентные заявки', 'Лабораторные образцы каждого слоя', 'Демо-видео']),
             ('Фаза 1 · 2027–2028', 'Прототип V1', ['Датчики + обогрев + охлаждение + связь', 'Климатическая камера: −40 / +50 °C', 'Полевые испытания: Арктика и пустыня']),
-            ('Фаза 2 · 2028–2029', 'Пилоты', ['100–500 костюмов для спасателей и промышленности', 'Сертификация безопасности', 'Испытания с космическими экипажами (в планах)']),
+            ('Фаза 2 · 2028–2029', 'Пилоты', ['600 пилотных костюмов для спасателей и промышленности', 'Сертификация безопасности', 'Испытания с космическими экипажами (в планах)']),
             ('Фаза 3 · 2030+', 'Масштаб', ['Серийное производство', 'Комплекты для Луны и Марса', 'Слои защиты и адаптивной посадки', 'Линейка для массового рынка']),
         ],
         'vision_eyebrow': 'Перспектива',
         'vision': [
-            ('2027', '#FFFFFF', 'Первый костюм', 'Рабочая версия 1 защищает человека и следит за его состоянием от −40 °C до +50 °C. Проверено в поле.'),
-            ('2030', '#B9BEC5', 'Стандарт снаряжения', 'Базовый комплект для спасателей, удалённых промышленных объектов и космических экипажей.'),
+            ('2028', '#FFFFFF', 'Первый костюм', 'Рабочая версия 1 защищает человека и следит за его состоянием от −40 °C до +50 °C. Испытана в Арктике и пустыне.'),
+            ('2030', '#B9BEC5', 'Серийное производство', '12 000 костюмов в год для спасателей, удалённых промышленных объектов и космических экипажей.'),
             ('2035', '#9EA4AC', 'Вторая кожа для Марса', 'Повседневная одежда поселенцев Марса и Луны — и массовая одежда для здоровья на Земле.'),
         ],
         'ask_eyebrow': 'Запрос',
@@ -310,9 +310,9 @@ CONTENT = {
         'physics_eyebrow': 'Физика',
         'physics_title': 'Почему мы не греем всё тело',
         'physics': [
-            ('При −40 °C и утеплении 3,5 clo', '242 Вт', '#FFFFFF', 'уходит через одежду (Q = A·ΔT / R). В покое тело вырабатывает ~100 Вт, из них ~20 Вт уходит с дыханием, поэтому не хватает ~160 Вт.'),
-            ('Наивный вариант', '4,8 кг', '#6F757D', 'батарей, чтобы 8 часов смены греть всё тело. Такое никто не наденет.'),
-            ('Obsidian V1', '1,4 кг', '#9EA4AC', 'Основную работу делает утеплитель, а 25 Вт идут только на кисти, стопы и корпус. 254 Вт·ч полезной ёмкости в трёх батареях по 100 Вт·ч — каждую можно брать в салон самолёта.'),
+            ('В покое, −40 °C, 3,5 clo', '242 Вт', '#FFFFFF', 'уходит через одежду (Q = A·ΔT / R, A = 1,8 м², кожа 33 °C). В покое тело вырабатывает ~100 Вт, из них ~20 Вт уходит с дыханием, поэтому не хватает ~160 Вт.'),
+            ('Греть всё тело', '7 кг', '#6F757D', 'батарей: 160 Вт × 8 ч ≈ 1,3 кВт·ч за смену. Такое никто не наденет.'),
+            ('Obsidian V1', '1,4 кг', '#9EA4AC', 'За работой тело вырабатывает ~300 Вт — этого хватает, чтобы под таким утеплением корпус не остывал. Первыми мёрзнут кисти и стопы, поэтому 25 Вт идут только туда: 200 Вт·ч за смену из трёх батарей по 100 Вт·ч, каждую можно брать в салон самолёта.'),
         ],
         'units_eyebrow': 'Юнит-экономика',
         'units_title': 'Себестоимость падает в 3 раза с ростом объёма',
@@ -348,7 +348,7 @@ CONTENT = {
 UI = {
     'en': {
         'hud_title': 'Suit telemetry', 'pulse': 'Heart rate', 'hands': 'Hands', 'outside': 'Outside',
-        'oxygen': 'O₂ reserve', 'bpm': 'bpm', 'min': 'min', 'ok': 'Nominal', 'adjusting': 'Adjusting',
+        'oxygen': 'O₂ left', 'bpm': 'bpm', 'min': 'min', 'ok': 'Nominal', 'adjusting': 'Adjusting',
         'here': 'We are here', 'systems_hint': 'Tap a system to see where it sits on the suit',
         'nav': [('story', 'Story'), ('problem', 'Problem'), ('solution', 'Solution'), ('concept', 'Concept'),
                 ('reality', 'Reality'), ('markets', 'Markets'), ('roadmap', 'Roadmap'), ('ask', 'The ask'),
@@ -356,7 +356,7 @@ UI = {
     },
     'ru': {
         'hud_title': 'Телеметрия костюма', 'pulse': 'Пульс', 'hands': 'Руки', 'outside': 'Снаружи',
-        'oxygen': 'Запас O₂', 'bpm': 'уд', 'min': 'мин', 'ok': 'Норма', 'adjusting': 'Подстройка',
+        'oxygen': 'Остаток O₂', 'bpm': 'уд', 'min': 'мин', 'ok': 'Норма', 'adjusting': 'Подстройка',
         'here': 'Мы здесь', 'systems_hint': 'Нажмите на систему, чтобы увидеть, где она в костюме',
         'nav': [('story', 'История'), ('problem', 'Проблема'), ('solution', 'Решение'), ('concept', 'Концепт'),
                 ('reality', 'Реальность'), ('markets', 'Рынки'), ('roadmap', 'Сроки'), ('ask', 'Запрос'),
@@ -365,11 +365,12 @@ UI = {
 }
 
 # What the suit reads during the story, one state per line (the last one is the ending).
+# oxygen = minutes of oxygen left at the current heart rate.
 STORY_TELEMETRY = [
-    {'pulse': 74, 'hands': 32, 'outside': -63, 'oxygen': 40, 'state': 'ok'},
-    {'pulse': 92, 'hands': 30, 'outside': -63, 'oxygen': 40, 'state': 'ok'},
-    {'pulse': 121, 'hands': 24, 'outside': -66, 'oxygen': 50, 'state': 'adjusting'},
-    {'pulse': 78, 'hands': 33, 'outside': -66, 'oxygen': 50, 'state': 'ok'},
+    {'pulse': 74, 'hands': 32, 'outside': -63, 'oxygen': 96, 'state': 'ok'},
+    {'pulse': 92, 'hands': 30, 'outside': -63, 'oxygen': 90, 'state': 'ok'},
+    {'pulse': 121, 'hands': 24, 'outside': -66, 'oxygen': 70, 'state': 'adjusting'},  # 20 min less at this pulse
+    {'pulse': 78, 'hands': 33, 'outside': -66, 'oxygen': 58, 'state': 'ok'},  # ~30 min later, back with a margin
 ]
 
 # Where each of the five systems sits on the concept render (percent of width / height).
