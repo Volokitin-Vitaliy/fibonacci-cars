@@ -127,19 +127,27 @@
   var systems = root.querySelector('[data-ob-systems]');
   if (systems) {
     var items = systems.querySelectorAll('[data-system]'), count = systems.querySelectorAll('.ob-system').length, current = 0, timer = null;
+    var caps = systems.querySelectorAll('[data-system-cap]'), tabs = systems.querySelector('[data-ob-sys-tabs]');
     function select(i) {
       current = i;
       items.forEach(function (el) {
         var on = +el.dataset.system === i;
         el.classList.toggle('is-on', on);
-        if (el.classList.contains('ob-system')) el.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      caps.forEach(function (el) { el.classList.toggle('is-on', +el.dataset.systemCap === i); });
+      // keep the chosen name visible in the scrollable row (horizontally only, the page stays put)
+      var tab = tabs && tabs.querySelector('[data-system="' + i + '"]');
+      if (tab && tabs.scrollWidth > tabs.clientWidth) {
+        tabs.scrollTo({ left: Math.max(0, tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2), behavior: reduce ? 'auto' : 'smooth' });
+      }
     }
     items.forEach(function (el) {
       el.addEventListener('click', function () { clearInterval(timer); timer = null; select(+el.dataset.system); });
     });
-    // While nobody has touched it, it walks through the systems by itself.
-    if (!reduce) onView([systems], function () {
+    // On computers, while nobody has touched it, it walks through the systems by itself.
+    // Not on phones: the row of names would slide away under the finger.
+    if (!reduce && window.matchMedia('(min-width: 1024px)').matches) onView([systems], function () {
       timer = setInterval(function () { select((current + 1) % count); }, 3500);
     }, { threshold: 0.4 });
   }
