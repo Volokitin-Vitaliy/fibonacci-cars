@@ -244,11 +244,11 @@
   }
   function build() {
     var rect = canvas.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = rect.width; h = rect.height;
+    dpr = Math.min(window.devicePixelRatio || 1, w > 1100 ? 1.25 : 2);  // tiny dots need no retina canvas on big screens
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var count = Math.round(Math.min(460, Math.max(170, w * h / 2400)));
+    var count = Math.round(Math.min(360, Math.max(160, w * h / 3000)));
     stars = [];
     for (var i = 0; i < count; i++) { var st = {}; seed(st, .05 + Math.random() * .95); stars.push(st); }
   }
@@ -270,28 +270,48 @@
       g.addColorStop(0, 'rgba(190,215,255,' + (.35 * (1 - e * 2)).toFixed(3) + ')'); g.addColorStop(1, 'rgba(190,215,255,0)');
       ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     }
-    var streak = v > .12, s = now / 1000;
+    var streak = v > .2, s = now / 1000;
     ctx.lineCap = 'round';
+    var lit = streak ? null : [];
     for (var i = 0; i < stars.length; i++) {
       var st = stars[i];
       st.z -= v * dt;
       if (st.z < .03) { seed(st, 1); continue; }
       var k = 1 / st.z, sx = cx + (st.x + px) * k, sy = cy + (st.y + py) * k;
       if (sx < -50 || sx > w + 50 || sy < -50 || sy > h + 50) { seed(st, 1); continue; }
-      var near = 1 - st.z, r = .25 + near * near * 1.9;
-      var a = Math.min(1, .15 + near * 1.1) * (reduce ? 1 : .7 + .3 * Math.sin(s * st.tw + st.phase));
-      ctx.globalAlpha = a;
-      if (streak) {
+      var near = 1 - st.z, r = .3 + near * near * 1.8;
+      var a = Math.min(1, .15 + near * 1.1) * (reduce ? 1 : .72 + .28 * Math.sin(s * st.tw + st.phase));
+      if (streak) {  // only while dropping out of hyperspace
         var z2 = st.z + Math.min(v, 1.6) * .07, k2 = 1 / z2;
-        ctx.strokeStyle = 'rgb(' + st.tint + ')'; ctx.lineWidth = Math.max(.6, r);
+        ctx.globalAlpha = a; ctx.strokeStyle = 'rgb(' + st.tint + ')'; ctx.lineWidth = Math.max(.6, r);
         ctx.beginPath(); ctx.moveTo(cx + (st.x + px) * k2, cy + (st.y + py) * k2); ctx.lineTo(sx, sy); ctx.stroke();
       } else {
-        ctx.fillStyle = 'rgb(' + st.tint + ')';
-        if (r < 1.1) ctx.fillRect(sx - r, sy - r, r * 2, r * 2);
-        else {
-          ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832); ctx.fill();
-          ctx.globalAlpha = a * .16; ctx.beginPath(); ctx.arc(sx, sy, r * 3.4, 0, 6.2832); ctx.fill();
+        lit.push(sx, sy, r, a, st.tint);
+      }
+    }
+    if (lit) {
+      // a few alpha levels per tint, each drawn in one go: far fewer canvas calls than one per star
+      var groups = {};
+      for (var j = 0; j < lit.length; j += 5) {
+        var key = lit[j + 4] + '|' + Math.round(lit[j + 3] * 6);
+        (groups[key] || (groups[key] = [])).push(j);
+      }
+      for (var key2 in groups) {
+        var parts = key2.split('|'), list = groups[key2];
+        ctx.fillStyle = 'rgb(' + parts[0] + ')'; ctx.globalAlpha = parts[1] / 6;
+        ctx.beginPath();
+        for (var q = 0; q < list.length; q++) {
+          var m = list[q], R2 = lit[m + 2];
+          if (R2 < 1.1) ctx.rect(lit[m] - R2, lit[m + 1] - R2, R2 * 2, R2 * 2);
+          else { ctx.moveTo(lit[m] + R2, lit[m + 1]); ctx.arc(lit[m], lit[m + 1], R2, 0, 6.2832); }
         }
+        ctx.fill();
+        ctx.globalAlpha = parts[1] / 6 * .16; ctx.beginPath();  // soft halo for the nearest
+        for (q = 0; q < list.length; q++) {
+          m = list[q]; R2 = lit[m + 2];
+          if (R2 >= 1.1) { ctx.moveTo(lit[m] + R2 * 3.4, lit[m + 1]); ctx.arc(lit[m], lit[m + 1], R2 * 3.4, 0, 6.2832); }
+        }
+        ctx.fill();
       }
     }
     ctx.globalAlpha = 1;
@@ -311,7 +331,7 @@
   document.addEventListener('visibilitychange', update);
   window.addEventListener('scroll', function () {
     var y = window.scrollY, d = Math.abs(y - lastY); lastY = y;
-    if (visible) boost = Math.min(.9, boost + d * .0016);
+    if (visible) boost = Math.min(.08, boost + d * .0004);
   }, { passive: true });
   if (fine) {
     var hero = canvas.closest('section');

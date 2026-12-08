@@ -667,14 +667,6 @@ fieldset { min-width: 0; }
         background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), rgba(160,200,255,.13), transparent 45%); }
     .ob-card:hover::before { opacity: 1; }
 }
-/* Film grain, computers only (phones keep every frame for scrolling) */
-.ob-grain { display: none; }
-@media (min-width: 1024px) and (hover: hover) {
-    .ob-grain { display: block; position: fixed; inset: -50%; z-index: 30; pointer-events: none; opacity: .055;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-        animation: ob-grain .9s steps(6) infinite; }
-}
-@keyframes ob-grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); } 60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); } }
 /* Leaving the hero feels like a camera push: the content drifts up, grows a touch and fades.
    Runs on the compositor where the browser supports scroll-driven animations; elsewhere it simply scrolls. */
 @supports (animation-timeline: view()) {
@@ -682,7 +674,7 @@ fieldset { min-width: 0; }
     @keyframes ob-push { to { transform: translateY(16%) scale(1.05); opacity: .1; } }
 }
 @media (prefers-reduced-motion: reduce) {
-    .ob-holo-scan, .ob-grain, .ob-hero-inner, .ob-shine.is-shone { animation: none !important; }
+    .ob-holo-scan, .ob-hero-inner, .ob-shine.is-shone { animation: none !important; }
     .ob-holo-scan { display: none; }
 }
 .ob-compare { max-width: 46rem; }
