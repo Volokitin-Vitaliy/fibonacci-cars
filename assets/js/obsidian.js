@@ -95,26 +95,31 @@
   /* ---- Story: each line lights up in turn; the suit read-out follows ---- */
   var hud = root.querySelector('[data-ob-hud]');
   var lines = root.querySelectorAll('[data-story-line]');
-  var shown = { pulse: 74, hands: 32, outside: -63, oxygen: 90 };
+  var shown = { pulse: 72, hands: 33, outside: -63, core: 36.9 };
+  var dec = hud ? (hud.dataset.dec || '.') : '.';
+  function fmtHud(key, v) {  // body temperature keeps one decimal (36,6 in Russian), the rest are whole numbers
+    var s = key === 'core' ? v.toFixed(1).replace('.', dec) : String(Math.round(v));
+    return s.replace('-', '−');
+  }
   function tween(key, to) {
     var el = hud.querySelector('[data-hud="' + key + '"]'), from = shown[key];
     shown[key] = to;
-    if (reduce) { el.textContent = String(to).replace('-', '−'); return; }
+    if (reduce) { el.textContent = fmtHud(key, to); return; }
     var start = null;
     (function step(t) {
       if (start === null) start = t;
-      var p = Math.min((t - start) / 900, 1), v = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
-      el.textContent = String(v).replace('-', '−');
+      var p = Math.min((t - start) / 900, 1), v = from + (to - from) * (1 - Math.pow(1 - p, 3));
+      el.textContent = fmtHud(key, v);
       if (p < 1) requestAnimationFrame(step);
     })(performance.now());
   }
   function activate(line) {
     var idx = Array.prototype.indexOf.call(lines, line);
     var story = line.closest('section');
-    if (story) story.dataset.storm = ['.35', '.6', '1', '.12'][idx] || '.3';  // read by the dust canvas
+    if (story) story.dataset.storm = ['.25', '.4', '1', '.75', '.35', '.06'][idx] || '.3';  // read by the dust canvas
     lines.forEach(function (l, k) { l.classList.toggle('is-on', k === idx); l.classList.toggle('is-past', k < idx); });
     if (!hud) return;
-    ['pulse', 'hands', 'outside', 'oxygen'].forEach(function (k) { tween(k, parseInt(line.dataset[k], 10)); });
+    ['pulse', 'hands', 'outside', 'core'].forEach(function (k) { tween(k, parseFloat(line.dataset[k])); });
     var alert = line.dataset.state === 'adjusting';
     hud.classList.toggle('is-alert', alert);
     hud.querySelector('[data-hud-state]').textContent = alert ? hud.dataset.labelAdjusting : hud.dataset.labelOk;
@@ -581,4 +586,47 @@
   document.addEventListener('visibilitychange', update);
   var lastW = window.innerWidth;
   window.addEventListener('resize', function () { if (Math.abs(window.innerWidth - lastW) < 2) return; lastW = window.innerWidth; build(); });
+})();
+
+/* Trailer player: an upright screen plays the 9:16 cut, a wide one the 16:9 cut, each in the page language.
+   Closes with ✕, Esc, a tap beside the video or a swipe down; scroll is locked while it plays. */
+(function () {
+  var player = document.querySelector('[data-ob-player]');
+  if (!player) return;
+  var video = player.querySelector('video');
+  var closeBtn = player.querySelector('[data-ob-player-close]');
+  var tall = window.matchMedia('(max-aspect-ratio: 1/1)');
+  var opener = null;
+
+  function open(e) {
+    opener = e.currentTarget;
+    var t = tall.matches;
+    video.poster = player.getAttribute(t ? 'data-poster-tall' : 'data-poster-wide');
+    video.src = player.getAttribute(t ? 'data-src-tall' : 'data-src-wide');
+    player.hidden = false;
+    document.documentElement.classList.add('ob-noscroll');
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {});
+    closeBtn.focus({ preventScroll: true });
+  }
+  function close() {
+    if (player.hidden) return;
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    player.hidden = true;
+    document.documentElement.classList.remove('ob-noscroll');
+    if (opener) opener.focus({ preventScroll: true });
+  }
+  document.querySelectorAll('[data-ob-play]').forEach(function (b) { b.addEventListener('click', open); });
+  closeBtn.addEventListener('click', close);
+  player.addEventListener('click', function (e) { if (e.target === player) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  video.addEventListener('ended', close);
+  var y0 = null;
+  player.addEventListener('touchstart', function (e) { y0 = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
+  player.addEventListener('touchend', function (e) {
+    if (y0 !== null && e.changedTouches[0].clientY - y0 > 120) close();
+    y0 = null;
+  }, { passive: true });
 })();
