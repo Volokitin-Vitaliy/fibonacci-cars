@@ -110,6 +110,8 @@
   }
   function activate(line) {
     var idx = Array.prototype.indexOf.call(lines, line);
+    var story = line.closest('section');
+    if (story) story.dataset.storm = ['.35', '.6', '1', '.12'][idx] || '.3';  // read by the dust canvas
     lines.forEach(function (l, k) { l.classList.toggle('is-on', k === idx); l.classList.toggle('is-past', k < idx); });
     if (!hud) return;
     ['pulse', 'hands', 'outside', 'oxygen'].forEach(function (k) { tween(k, parseInt(line.dataset[k], 10)); });
@@ -500,4 +502,83 @@
       card.style.setProperty('--my', (e.clientY - r.top) + 'px');
     }, { passive: true });
   }
+})();
+
+/* Martian dust storm behind the story. Wind streaks and slow clouds of rust-coloured dust; how thick it is
+   comes from the story line on screen (data-storm on the section). One canvas the size of the screen that
+   sticks while the story scrolls; paused off screen; nothing at all with "reduce motion". */
+(function () {
+  var canvas = document.querySelector('[data-ob-dust]');
+  if (!canvas || !canvas.getContext) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { canvas.style.display = 'none'; return; }
+  var ctx = canvas.getContext('2d'), story = canvas.closest('section');
+  var w = 0, h = 0, dpr = 1, motes = [], clouds = [], level = .3, running = false, visible = false, raf = 0, last = 0;
+
+  function mote(m, anywhere) {
+    m.x = anywhere ? Math.random() * w : w + Math.random() * 80;
+    m.y = Math.random() * h; m.d = .3 + Math.random() * .7;  // depth: nearer motes are faster, longer, brighter
+    m.ph = Math.random() * 6.28; return m;
+  }
+  function build() {
+    var r = canvas.getBoundingClientRect();
+    w = r.width; h = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, w > 1100 ? 1.25 : 1.5);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.round(Math.min(320, Math.max(120, w * h / 3500)));
+    motes = []; for (var i = 0; i < n; i++) motes.push(mote({}, true));
+    clouds = []; for (var k = 0; k < 4; k++) clouds.push({ x: Math.random() * w, y: h * (.25 + Math.random() * .7), r: Math.max(w, h) * (.25 + Math.random() * .25), v: 12 + Math.random() * 18 });
+  }
+  function draw(now) {
+    var dt = last ? Math.min((now - last) / 1000, .05) : 0; last = now;
+    var target = parseFloat(story.dataset.storm || '.3');
+    level += (target - level) * Math.min(1, dt * 1.2);  // the storm builds and settles over a second or two
+    ctx.clearRect(0, 0, w, h);
+    // haze: the air itself turns rust as the storm thickens
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(140,62,30,' + (.12 * level).toFixed(3) + ')'; ctx.fillRect(0, 0, w, h);
+    // slow clouds
+    for (var k = 0; k < clouds.length; k++) {
+      var c = clouds[k];
+      c.x -= c.v * (.5 + level * 1.5) * dt;
+      if (c.x < -c.r) { c.x = w + c.r; c.y = h * (.25 + Math.random() * .7); }
+      var g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r);
+      g.addColorStop(0, 'rgba(196,104,58,' + (.13 * level).toFixed(3) + ')'); g.addColorStop(1, 'rgba(196,104,58,0)');
+      ctx.fillStyle = g; ctx.fillRect(c.x - c.r, c.y - c.r, c.r * 2, c.r * 2);
+    }
+    // wind streaks, in three brightness bands, each drawn as one path
+    var t = now / 1000, wind = 70 + 330 * level, bands = [[], [], []];
+    for (var i = 0; i < motes.length; i++) {
+      var m = motes[i];
+      m.x -= wind * m.d * dt; m.y += Math.sin(t * 1.3 + m.ph) * 8 * dt;
+      if (m.x < -60) mote(m, false);
+      bands[m.d > .75 ? 2 : (m.d > .5 ? 1 : 0)].push(m);
+    }
+    ctx.strokeStyle = 'rgb(232,160,112)'; ctx.lineCap = 'round';
+    for (var b = 0; b < 3; b++) {
+      var list = bands[b]; if (!list.length) continue;
+      ctx.globalAlpha = (.1 + b * .12) * (.35 + level * .9);
+      ctx.lineWidth = .7 + b * .5;
+      ctx.beginPath();
+      for (var q = 0; q < list.length; q++) {
+        var s = list[q], len = 3 + wind * s.d * .045;
+        ctx.moveTo(s.x, s.y); ctx.lineTo(s.x + len, s.y - len * .06);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function loop(t) { draw(t); raf = running ? requestAnimationFrame(loop) : 0; }
+  function update() {
+    var go = visible && !document.hidden;
+    if (go && !running) { running = true; last = 0; raf = requestAnimationFrame(loop); }
+    else if (!go) { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+  }
+  build();
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (e) { visible = e[0].isIntersecting; update(); }).observe(story);
+  }
+  document.addEventListener('visibilitychange', update);
+  var lastW = window.innerWidth;
+  window.addEventListener('resize', function () { if (Math.abs(window.innerWidth - lastW) < 2) return; lastW = window.innerWidth; build(); });
 })();
