@@ -34,7 +34,6 @@
         </ul>
         <div class="ob-in mt-10 flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3" style="animation-delay:.55s">
             <a href="#invest" class="btn btn-primary">{{ o.invest.cta }}</a>
-            <button type="button" class="btn btn-outline ob-play-btn" data-ob-play><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>{{ o.trailer.play }}</button>
         </div>
         <p class="ob-in mt-10 text-sm text-neutral-500" style="animation-delay:.7s">{{ founder }} · {{ o.contact_label }}</p>
     </div>
@@ -57,39 +56,6 @@
 </div>
 
 {# Story: the lines light up one by one as you scroll; the suit read-out follows them #}
-{% with tr=o.trailer %}
-{% comment %}The film this page retells. Computers get the 16:9 cut, phones held upright the 9:16 cut, always in the
-   page's language. Nothing loads until someone presses play.{% endcomment %}
-<section id="film" class="ob-section ob-film">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-14 sm:pb-20">
-        <button type="button" class="ob-film-card" data-ob-play aria-label="{{ tr.play }}: {{ tr.title }}">
-            <span class="ob-film-media">
-                <picture>
-                    <source media="(max-aspect-ratio: 1/1)" srcset="{% static 'img/obsidian/trailer-'|add:LANG|add:'-9x16.webp' %}" width="720" height="1280">
-                    <img src="{% static 'img/obsidian/trailer-'|add:LANG|add:'-16x9.webp' %}" width="1600" height="900" alt="" class="ob-film-poster" loading="lazy" decoding="async">
-                </picture>
-                <span class="ob-film-shade" aria-hidden="true"></span>
-                <span class="ob-film-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
-                <span class="ob-film-time" aria-hidden="true">1:55</span>
-            </span>
-            <span class="ob-film-info">
-                <span class="block text-xs uppercase tracking-[0.3em] text-neutral-400">{{ tr.eyebrow }}</span>
-                <span class="ob-film-title">{{ tr.title }}</span>
-                <span class="ob-film-text">{{ tr.text }}</span>
-                <span class="ob-film-cta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>{{ tr.play }}</span>
-            </span>
-        </button>
-    </div>
-</section>
-<div class="ob-player" data-ob-player hidden role="dialog" aria-modal="true" aria-label="{{ tr.title }}"
-     data-src-wide="{% static 'video/obsidian/trailer-'|add:LANG|add:'-16x9.mp4' %}"
-     data-src-tall="{% static 'video/obsidian/trailer-'|add:LANG|add:'-9x16.mp4' %}"
-     data-poster-wide="{% static 'img/obsidian/trailer-'|add:LANG|add:'-16x9.webp' %}"
-     data-poster-tall="{% static 'img/obsidian/trailer-'|add:LANG|add:'-9x16.webp' %}">
-    <button type="button" class="ob-player-close" data-ob-player-close aria-label="{{ tr.close }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-    <video class="ob-player-video" controls playsinline preload="none"></video>
-</div>
-{% endwith %}
 
 <section id="story" class="ob-section relative bg-black">
     {% comment %}Mars sky: a warm dusk low on the horizon and a dust storm (canvas, obsidian.js) that follows the story:
@@ -116,6 +82,42 @@
         </div>
     </div>
 </section>
+
+{% with tr=o.trailer %}
+{% comment %}The film, right after the story it retells. While you scroll, the frame opens from a card to the whole
+   screen and a silent 7-second loop of the film plays inside. Upright screens get the 9:16 cut, wide screens the
+   16:9 cut, always in the page language. The full film with sound loads only when someone presses play, and the
+   player grows out of this frame.{% endcomment %}
+<section id="film" class="ob-cine" data-ob-cine aria-label="{{ tr.eyebrow }}"
+         data-preview-wide="{% static 'video/obsidian/preview-'|add:LANG|add:'-16x9.mp4' %}"
+         data-preview-tall="{% static 'video/obsidian/preview-'|add:LANG|add:'-9x16.mp4' %}">
+    <div class="ob-cine-stage">
+        <p class="ob-cine-kicker" aria-hidden="true">{{ tr.eyebrow }}</p>
+        <button type="button" class="ob-cine-frame" data-ob-play data-ob-cine-frame aria-label="{{ tr.play }}">
+            <picture>
+                <source media="(max-aspect-ratio: 1/1)" srcset="{% static 'img/obsidian/trailer-'|add:LANG|add:'-9x16.webp' %}" width="720" height="1280">
+                <img src="{% static 'img/obsidian/trailer-'|add:LANG|add:'-16x9.webp' %}" width="1600" height="900" alt="" class="ob-cine-media" loading="lazy" decoding="async">
+            </picture>
+            <video class="ob-cine-media ob-cine-loop" data-ob-cine-loop muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+            <span class="ob-cine-shade" aria-hidden="true"></span>
+            <span class="ob-cine-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
+        </button>
+    </div>
+        <div class="ob-cine-info" data-ob-cine-info>
+            <p class="text-xs uppercase tracking-[0.3em] text-neutral-300">{{ tr.eyebrow }} · 1:55</p>
+            <h2 class="ob-cine-title">{{ tr.title }}</h2>
+            <button type="button" class="ob-cine-cta" data-ob-play><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>{{ tr.play }}</button>
+        </div>
+</section>
+<div class="ob-player" data-ob-player hidden role="dialog" aria-modal="true" aria-label="{{ tr.title }}"
+     data-src-wide="{% static 'video/obsidian/trailer-'|add:LANG|add:'-16x9.mp4' %}"
+     data-src-tall="{% static 'video/obsidian/trailer-'|add:LANG|add:'-9x16.mp4' %}"
+     data-poster-wide="{% static 'img/obsidian/trailer-'|add:LANG|add:'-16x9.webp' %}"
+     data-poster-tall="{% static 'img/obsidian/trailer-'|add:LANG|add:'-9x16.webp' %}">
+    <button type="button" class="ob-player-close" data-ob-player-close aria-label="{{ tr.close }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <video class="ob-player-video" controls playsinline preload="none"></video>
+</div>
+{% endwith %}
 
 {# Problem #}
 <section id="problem" class="ob-section max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
