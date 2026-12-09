@@ -655,6 +655,10 @@ fieldset { min-width: 0; }
 /* Headings: a beam of light runs across once when they come on screen */
 .ob-shine { background: linear-gradient(100deg, rgba(185,220,255,0), rgba(185,220,255,.9) 50%, rgba(185,220,255,0)) -70% 0 / 35% 100% no-repeat, linear-gradient(#fff, #fff);
     -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* Text painted through a background is cut at the line box: give descenders (g, р, у) and the breve of Й room,
+   and take the same space back with margins so nothing moves. All these headings use mt-3 (.75rem). */
+h2.ob-shine, h2.ob-metal-text { padding: .14em 0 .2em; margin-top: calc(.75rem - .14em); margin-bottom: -.2em; }
+p.ob-metal-text { padding-bottom: .15em; margin-bottom: -.15em; }
 .ob-shine.is-shone { animation: ob-shine 1.6s cubic-bezier(.3,.6,.3,1) both; }
 @keyframes ob-shine { from { background-position: -70% 0, 0 0; } to { background-position: 170% 0, 0 0; } }
 /* Captions decode like a HUD: the real text keeps its place, the scrambled copy lies on top */
