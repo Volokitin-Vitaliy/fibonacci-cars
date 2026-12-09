@@ -588,35 +588,127 @@
   window.addEventListener('resize', function () { if (Math.abs(window.innerWidth - lastW) < 2) return; lastW = window.innerWidth; build(); });
 })();
 
+/* Film. While the section scrolls past, its frame opens from a card to the whole screen (--p 0 → 1, transform
+   only, so it stays smooth). A silent 7-second loop plays inside while it is on screen; the poster stays when motion
+   is reduced or the visitor saves data. Upright screens get the 9:16 cut, wide screens the 16:9 cut. */
+(function () {
+  var cine = document.querySelector('[data-ob-cine]');
+  if (!cine) return;
+  var frame = cine.querySelector('[data-ob-cine-frame]');
+  var loop = cine.querySelector('[data-ob-cine-loop]');
+  var info = cine.querySelector('[data-ob-cine-info]');
+  var tall = window.matchMedia('(max-aspect-ratio: 1/1)');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var saveData = navigator.connection && navigator.connection.saveData;
+  var near = false, ticking = false, lastP = -1;
+
+  function startScale() { return tall.matches ? .78 : (window.innerWidth >= 1024 ? .58 : .7); }
+  function render() {
+    ticking = false;
+    var p = 1;
+    if (!still.matches) {
+      var r = cine.getBoundingClientRect(), vh = window.innerHeight;
+      // 0 when the section's top reaches the bottom of the screen, 1 once it has opened
+      var run = tall.matches ? vh : Math.max(1, r.height - vh * .35);
+      p = Math.min(1, Math.max(0, (vh - r.top) / run));
+      p = p * p * (3 - 2 * p);
+    }
+    if (Math.abs(p - lastP) < .0015) return;
+    lastP = p;
+    var s0 = startScale(), sc = s0 + (1 - s0) * p;
+    var radius = 28 * (1 - p);
+    frame.style.transform = sc < .9995 ? 'scale(' + sc.toFixed(4) + ')' : 'none';
+    frame.style.borderRadius = (radius / sc).toFixed(2) + 'px';
+    cine.style.setProperty('--p', p.toFixed(3));
+    info.classList.toggle('is-on', p > .85);
+  }
+  function onScroll() { if (near && !ticking) { ticking = true; requestAnimationFrame(render); } }
+
+  function loopSrc() { return cine.getAttribute(tall.matches ? 'data-preview-tall' : 'data-preview-wide'); }
+  function playLoop() {
+    if (still.matches || saveData || document.hidden || !near || document.documentElement.classList.contains('ob-noscroll')) return;
+    var src = loopSrc();
+    if (loop.getAttribute('src') !== src) loop.setAttribute('src', src);
+    var pr = loop.play();
+    if (pr && pr.catch) pr.catch(function () {});
+  }
+  function pauseLoop() { if (!loop.paused) loop.pause(); }
+  loop.addEventListener('playing', function () { loop.classList.add('is-playing'); });
+
+  new IntersectionObserver(function (es) {
+    near = es[0].isIntersecting;
+    if (near) { lastP = -1; render(); playLoop(); } else pauseLoop();
+  }, { rootMargin: '25% 0px' }).observe(cine);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', function () { lastP = -1; onScroll(); if (near && loop.getAttribute('src') && loop.getAttribute('src') !== loopSrc()) { loop.classList.remove('is-playing'); playLoop(); } });
+  document.addEventListener('visibilitychange', function () { document.hidden ? pauseLoop() : playLoop(); });
+  cine.addEventListener('ob:player', function (e) { e.detail ? pauseLoop() : playLoop(); });
+  render();
+})();
+
 /* Trailer player: an upright screen plays the 9:16 cut, a wide one the 16:9 cut, each in the page language.
-   Closes with ✕, Esc, a tap beside the video or a swipe down; scroll is locked while it plays. */
+   It grows out of the film frame and shrinks back into it. Closes with ✕, Esc, a tap beside the video or a swipe
+   down; scroll is locked while it plays. */
 (function () {
   var player = document.querySelector('[data-ob-player]');
   if (!player) return;
   var video = player.querySelector('video');
   var closeBtn = player.querySelector('[data-ob-player-close]');
+  var cine = document.querySelector('[data-ob-cine]');
+  var frame = document.querySelector('[data-ob-cine-frame]');
   var tall = window.matchMedia('(max-aspect-ratio: 1/1)');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var opener = null;
+
+  // The film frame as a clip-path inset of the screen, so the player can grow out of it
+  function frameClip() {
+    if (!frame || still.matches || !player.animate) return null;
+    var r = frame.getBoundingClientRect(), w = window.innerWidth, h = window.innerHeight;
+    if (r.bottom < 0 || r.top > h || r.width < 10) return null;
+    var rad = parseFloat(frame.style.borderRadius) || 0;
+    var sc = r.width / frame.offsetWidth || 1;
+    return 'inset(' + Math.max(0, r.top) + 'px ' + Math.max(0, w - r.right) + 'px ' + Math.max(0, h - r.bottom) + 'px ' + Math.max(0, r.left) + 'px round ' + (rad * sc).toFixed(1) + 'px)';
+  }
+  function tell(open) { if (cine) cine.dispatchEvent(new CustomEvent('ob:player', { detail: open })); }
 
   function open(e) {
     opener = e.currentTarget;
     var t = tall.matches;
     video.poster = player.getAttribute(t ? 'data-poster-tall' : 'data-poster-wide');
     video.src = player.getAttribute(t ? 'data-src-tall' : 'data-src-wide');
+    var from = frameClip();
     player.hidden = false;
     document.documentElement.classList.add('ob-noscroll');
+    tell(true);
     var p = video.play();
     if (p && p.catch) p.catch(function () {});
+    if (from) {
+      player.animate([{ clipPath: from }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }],
+        { duration: 650, easing: 'cubic-bezier(.7,0,.2,1)' });
+    } else if (player.animate && !still.matches) {
+      player.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 });
+    }
     closeBtn.focus({ preventScroll: true });
   }
-  function close() {
-    if (player.hidden) return;
-    video.pause();
+  function finish() {
     video.removeAttribute('src');
     video.load();
     player.hidden = true;
-    document.documentElement.classList.remove('ob-noscroll');
+    tell(false);
     if (opener) opener.focus({ preventScroll: true });
+  }
+  function close() {
+    if (player.hidden || player.dataset.closing) return;
+    video.pause();
+    document.documentElement.classList.remove('ob-noscroll');
+    var to = frameClip();
+    if (to || (player.animate && !still.matches)) {
+      player.dataset.closing = '1';
+      var a = to
+        ? player.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: to }], { duration: 500, easing: 'cubic-bezier(.7,0,.2,1)' })
+        : player.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 });
+      a.onfinish = function () { delete player.dataset.closing; finish(); };
+    } else finish();
   }
   document.querySelectorAll('[data-ob-play]').forEach(function (b) { b.addEventListener('click', open); });
   closeBtn.addEventListener('click', close);
