@@ -95,31 +95,26 @@
   /* ---- Story: each line lights up in turn; the suit read-out follows ---- */
   var hud = root.querySelector('[data-ob-hud]');
   var lines = root.querySelectorAll('[data-story-line]');
-  var shown = { pulse: 72, hands: 33, outside: -63, core: 36.9 };
-  var dec = hud ? (hud.dataset.dec || '.') : '.';
-  function fmtHud(key, v) {  // body temperature keeps one decimal (36,6 in Russian), the rest are whole numbers
-    var s = key === 'core' ? v.toFixed(1).replace('.', dec) : String(Math.round(v));
-    return s.replace('-', '−');
-  }
+  var shown = { pulse: 74, hands: 32, outside: -63, oxygen: 90 };
   function tween(key, to) {
     var el = hud.querySelector('[data-hud="' + key + '"]'), from = shown[key];
     shown[key] = to;
-    if (reduce) { el.textContent = fmtHud(key, to); return; }
+    if (reduce) { el.textContent = String(to).replace('-', '−'); return; }
     var start = null;
     (function step(t) {
       if (start === null) start = t;
-      var p = Math.min((t - start) / 900, 1), v = from + (to - from) * (1 - Math.pow(1 - p, 3));
-      el.textContent = fmtHud(key, v);
+      var p = Math.min((t - start) / 900, 1), v = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+      el.textContent = String(v).replace('-', '−');
       if (p < 1) requestAnimationFrame(step);
     })(performance.now());
   }
   function activate(line) {
     var idx = Array.prototype.indexOf.call(lines, line);
     var story = line.closest('section');
-    if (story) story.dataset.storm = ['.25', '.4', '1', '.75', '.35', '.06'][idx] || '.3';  // read by the dust canvas
+    if (story) story.dataset.storm = ['.35', '.6', '1', '.12'][idx] || '.3';  // read by the dust canvas
     lines.forEach(function (l, k) { l.classList.toggle('is-on', k === idx); l.classList.toggle('is-past', k < idx); });
     if (!hud) return;
-    ['pulse', 'hands', 'outside', 'core'].forEach(function (k) { tween(k, parseFloat(line.dataset[k])); });
+    ['pulse', 'hands', 'outside', 'oxygen'].forEach(function (k) { tween(k, parseInt(line.dataset[k], 10)); });
     var alert = line.dataset.state === 'adjusting';
     hud.classList.toggle('is-alert', alert);
     hud.querySelector('[data-hud-state]').textContent = alert ? hud.dataset.labelAdjusting : hud.dataset.labelOk;
@@ -600,12 +595,17 @@
   var tall = window.matchMedia('(max-aspect-ratio: 1/1)');
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var saveData = navigator.connection && navigator.connection.saveData;
+  // Touch screens: no scroll-linked scaling (iOS updates it in steps while the page coasts, so the frame jumps);
+  // the frame opens once, on its own, when it comes into view.
+  var touch = window.matchMedia('(pointer: coarse)').matches;
   var near = false, ticking = false, lastP = -1;
+  if (touch) cine.classList.add('is-touch');
 
   function startScale() { return tall.matches ? .78 : (window.innerWidth >= 1024 ? .58 : .7); }
   function render() {
     ticking = false;
     var p = 1;
+    if (touch) { cine.style.setProperty('--p', '1'); info.classList.add('is-on'); return; }
     if (!still.matches) {
       var r = cine.getBoundingClientRect(), vh = window.innerHeight;
       // 0 when the section's top reaches the bottom of the screen, 1 once it has opened
@@ -637,6 +637,7 @@
 
   new IntersectionObserver(function (es) {
     near = es[0].isIntersecting;
+    if (near && touch) cine.classList.add('is-in');
     if (near) { lastP = -1; render(); playLoop(); } else pauseLoop();
   }, { rootMargin: '25% 0px' }).observe(cine);
   window.addEventListener('scroll', onScroll, { passive: true });

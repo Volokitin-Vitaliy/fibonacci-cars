@@ -59,24 +59,24 @@
 
 <section id="story" class="ob-section relative bg-black">
     {% comment %}Mars sky: a warm dusk low on the horizon and a dust storm (canvas, obsidian.js) that follows the story:
-       it thickens as Maya's storm hits and settles once she is safe. The canvas sticks to the screen while the story scrolls.{% endcomment %}
+       it thickens while Maya's pulse climbs and settles once she is safe. The canvas sticks to the screen while the story scrolls.{% endcomment %}
     <div class="ob-mars-sky" aria-hidden="true"><canvas class="ob-dust" data-ob-dust></canvas></div>
     <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-14 sm:pb-24 grid lg:grid-cols-[minmax(0,1fr)_17rem] gap-x-14">
         <p class="text-xs uppercase tracking-[0.3em] text-neutral-400 lg:col-span-2">{{ o.story_eyebrow }}</p>
         <aside class="ob-hud" data-ob-hud aria-label="{{ ui.hud_title }}"
-               data-label-ok="{{ ui.ok }}" data-label-adjusting="{{ ui.adjusting }}" data-dec="{% if LANG == 'ru' %},{% else %}.{% endif %}">
+               data-label-ok="{{ ui.ok }}" data-label-adjusting="{{ ui.adjusting }}">
             <p class="ob-hud-title"><span class="ob-hud-dot" data-hud-dot></span>{{ ui.hud_title }} · <span data-hud-state>{{ ui.ok }}</span></p>
             <div class="ob-hud-grid">
-                <div><span class="ob-hud-label">{{ ui.pulse }}</span><span class="ob-hud-value"><span class="ob-heart" data-hud-heart aria-hidden="true">♥</span><span data-hud="pulse">72</span><small>{{ ui.bpm }}</small></span></div>
-                <div><span class="ob-hud-label">{{ ui.hands }}</span><span class="ob-hud-value"><span data-hud="hands">33</span><small>°C</small></span></div>
+                <div><span class="ob-hud-label">{{ ui.pulse }}</span><span class="ob-hud-value"><span class="ob-heart" data-hud-heart aria-hidden="true">♥</span><span data-hud="pulse">74</span><small>{{ ui.bpm }}</small></span></div>
+                <div><span class="ob-hud-label">{{ ui.hands }}</span><span class="ob-hud-value"><span data-hud="hands">32</span><small>°C</small></span></div>
                 <div><span class="ob-hud-label">{{ ui.outside }}</span><span class="ob-hud-value"><span data-hud="outside">−63</span><small>°C</small></span></div>
-                <div><span class="ob-hud-label">{{ ui.core }}</span><span class="ob-hud-value"><span data-hud="core">{% if LANG == 'ru' %}36,9{% else %}36.9{% endif %}</span><small>°C</small></span></div>
+                <div><span class="ob-hud-label">{{ ui.oxygen }}</span><span class="ob-hud-value"><span data-hud="oxygen">90</span><small>{{ ui.min }}</small></span></div>
             </div>
         </aside>
         <div class="ob-story lg:row-start-2">
             {% for line, t in o.story_states %}
             <p class="ob-line{% if forloop.first %} ob-line-first{% endif %}{% if forloop.last %} ob-line-end{% endif %}" data-story-line
-               data-pulse="{{ t.pulse }}" data-hands="{{ t.hands }}" data-outside="{{ t.outside }}" data-core="{{ t.core|stringformat:'.1f' }}" data-state="{{ t.state }}">{{ line }}</p>
+               data-pulse="{{ t.pulse }}" data-hands="{{ t.hands }}" data-outside="{{ t.outside }}" data-oxygen="{{ t.oxygen }}" data-state="{{ t.state }}">{{ line }}</p>
             {% endfor %}
             <p class="mt-4 max-w-2xl text-neutral-300 text-lg">{{ o.story_note }}</p>
         </div>
