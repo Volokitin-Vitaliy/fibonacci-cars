@@ -14,7 +14,7 @@
 {% with ui=o.ui %}
 
 {# Hero: the metal logo with a light sweep; it leans towards the pointer on computers #}
-<section class="ob-hero relative overflow-hidden border-b border-white/5">
+<section class="ob-hero relative overflow-hidden">
     {# Deep space: nebula light, twinkling stars (canvas, see obsidian.js) and a planet's rim below #}
     <div class="absolute inset-0 pointer-events-none ob-space" aria-hidden="true"></div>
     <canvas class="absolute inset-0 w-full h-full pointer-events-none ob-stars" data-ob-stars aria-hidden="true"></canvas>
@@ -58,7 +58,9 @@
 
 {# Story: the lines light up one by one as you scroll; the suit read-out follows them #}
 <section id="story" class="ob-section relative bg-black">
-    <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true"><div class="absolute -right-40 -top-40 w-[28rem] h-[28rem] sm:w-[36rem] sm:h-[36rem] rounded-full border border-white/15 ob-planet"></div></div>
+    {% comment %}Mars sky: a warm dusk low on the horizon and a dust storm (canvas, obsidian.js) that follows the story:
+       it thickens while Alex's pulse climbs and settles once he is safe. The canvas sticks to the screen while the story scrolls.{% endcomment %}
+    <div class="ob-mars-sky" aria-hidden="true"><canvas class="ob-dust" data-ob-dust></canvas></div>
     <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-14 sm:pb-24 grid lg:grid-cols-[minmax(0,1fr)_17rem] gap-x-14">
         <p class="text-xs uppercase tracking-[0.3em] text-neutral-400 lg:col-span-2">{{ o.story_eyebrow }}</p>
         <aside class="ob-hud" data-ob-hud aria-label="{{ ui.hud_title }}"
