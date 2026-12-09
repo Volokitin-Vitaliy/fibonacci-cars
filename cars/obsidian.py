@@ -57,14 +57,25 @@ CONTENT = {
         },
         'cta_contact': 'Contact the founder',
         'cta_more': 'See the project',
+        'trailer': {
+            'eyebrow': 'The film',
+            'title': 'Mom, will you make it?',
+            'text': 'An engineer on Mars, a promise to her daughter, and the suit that brings her home. Trailer, 1 min 55 s.',
+            'play': 'Watch the trailer',
+            'close': 'Close',
+        },
         'story_eyebrow': 'Mars · 2041 · Sol 214',
         'story': [
-            'Outside the habitat: −63 °C. A dust storm is rolling in.',
-            'Engineer Alex Carter has 40 minutes to repair a solar array.',
-            'His heart rate climbs and his fingers start to freeze. The suit catches it before he does: '
-            'it warms his hands and warns mission control that at this heart rate his oxygen will run out 20 minutes sooner.',
+            'A message from Earth, 14 minutes on the way: “Mom, will you make it home for my birthday?”',
+            'Engineer Maya Chen writes back: “I promise, sweetheart. One last shift, then home.” '
+            'Her task: repair solar array 4 at −63 °C.',
+            'The storm comes early. Her heart races, her fingers cool to 16 °C.',
+            'Then the dangerous part: her core drops to 35.3 °C and she grows drowsy. '
+            'Cold doesn’t hurt. It puts you to sleep.',
+            'The suit catches it before she does. It warms her whole body, tells mission control, '
+            'and a rescue team heads out to meet her.',
         ],
-        'story_end': 'He makes it back. No rescue needed.',
+        'story_end': 'She made it home for Sophie’s birthday. Nobody had to save her.',
         'story_note': 'That suit doesn’t exist yet. It is the last stage of our plan, and the reason for all the others.',
         'problem_eyebrow': 'The problem',
         'problem_title': 'The weakest part of every mission is the human body.',
@@ -249,14 +260,25 @@ CONTENT = {
         },
         'cta_contact': 'Связаться с основателем',
         'cta_more': 'Смотреть проект',
+        'trailer': {
+            'eyebrow': 'Фильм',
+            'title': 'Мама, ты успеешь?',
+            'text': 'Инженер на Марсе, обещание дочери и костюм, который возвращает её домой. Трейлер, 1 мин 55 с.',
+            'play': 'Смотреть трейлер',
+            'close': 'Закрыть',
+        },
         'story_eyebrow': 'Марс · 2041 · Сол 214',
         'story': [
-            'За стеной базы −63 °C. Надвигается пылевая буря.',
-            'У инженера Алекса Картера 40 минут, чтобы починить солнечную панель.',
-            'У Алекса растёт пульс, начинают мёрзнуть пальцы. Костюм замечает это раньше него: '
-            'согревает ему руки и предупреждает центр управления, что при таком пульсе кислорода хватит на 20 минут меньше.',
+            'Сообщение с Земли, 14 минут в пути: «Мама, ты успеешь к моему дню рождения?»',
+            'Инженер Майя Чен отвечает: «Обещаю, солнышко. Последняя смена — и домой». '
+            'Её задача — починить солнечную панель при −63 °C.',
+            'Буря приходит раньше. Пульс подскакивает, пальцы остывают до 16 °C.',
+            'Дальше самое опасное: температура тела падает до 35,3 °C, клонит в сон. '
+            'Холод не болит. Он усыпляет.',
+            'Костюм замечает это раньше неё: согревает всё тело, сообщает в центр управления, '
+            'и навстречу выходит команда.',
         ],
-        'story_end': 'Алекс возвращается на базу. Спасать никого не пришлось.',
+        'story_end': 'Она успела домой к дню рождения Сони. Спасать никого не пришлось.',
         'story_note': 'Такого костюма пока нет. Это последний этап нашего плана — и причина всех остальных.',
         'problem_eyebrow': 'Проблема',
         'problem_title': 'Самое слабое звено любой миссии — человеческое тело.',
@@ -415,30 +437,33 @@ CONTENT = {
 # Labels of the interactive parts (suit read-out in the story, section bar, timeline).
 UI = {
     'en': {
-        'hud_title': 'Suit telemetry', 'pulse': 'Heart rate', 'hands': 'Hands', 'outside': 'Outside',
-        'oxygen': 'O₂ left', 'bpm': 'bpm', 'min': 'min', 'ok': 'Nominal', 'adjusting': 'Adjusting',
+        'hud_title': 'Suit telemetry', 'pulse': 'Heart rate', 'hands': 'Fingers', 'outside': 'Outside',
+        'core': 'Core temp', 'bpm': 'bpm', 'min': 'min', 'ok': 'Nominal', 'adjusting': 'Adjusting',
         'here': 'We are here', 'systems_hint': 'Tap a system to see where it sits on the suit',
-        'nav': [('story', 'Story'), ('problem', 'Problem'), ('solution', 'Solution'), ('concept', 'Concept'), ('goal', 'Final goal'),
+        'nav': [('film', 'Film'), ('story', 'Story'), ('problem', 'Problem'), ('solution', 'Solution'), ('concept', 'Concept'), ('goal', 'Final goal'),
                 ('reality', 'Reality'), ('markets', 'Markets'), ('roadmap', 'Roadmap'), ('ask', 'The ask'),
                 ('invest', 'Invest')],
     },
     'ru': {
-        'hud_title': 'Телеметрия костюма', 'pulse': 'Пульс', 'hands': 'Руки', 'outside': 'Снаружи',
-        'oxygen': 'Остаток O₂', 'bpm': 'уд', 'min': 'мин', 'ok': 'Норма', 'adjusting': 'Подстройка',
+        'hud_title': 'Телеметрия костюма', 'pulse': 'Пульс', 'hands': 'Пальцы', 'outside': 'Снаружи',
+        'core': 'Температура тела', 'bpm': 'уд', 'min': 'мин', 'ok': 'Норма', 'adjusting': 'Подстройка',
         'here': 'Мы здесь', 'systems_hint': 'Нажмите на систему, чтобы увидеть, где она в костюме',
-        'nav': [('story', 'История'), ('problem', 'Проблема'), ('solution', 'Решение'), ('concept', 'Концепт'), ('goal', 'Цель'),
+        'nav': [('film', 'Фильм'), ('story', 'История'), ('problem', 'Проблема'), ('solution', 'Решение'), ('concept', 'Концепт'), ('goal', 'Цель'),
                 ('reality', 'Реальность'), ('markets', 'Рынки'), ('roadmap', 'Сроки'), ('ask', 'Запрос'),
                 ('invest', 'Инвестировать')],
     },
 }
 
 # What the suit reads during the story, one state per line (the last one is the ending).
-# oxygen = minutes of oxygen left at the current heart rate (O2 use from heart rate: %VO2R = %HRR, 80 kg, HR 60-185).
+# The same story as the trailer (Maya Chen). hands = finger skin, core = core body temperature, °C.
+# Mild hypothermia starts below 35 °C core; at 35.3 °C people grow drowsy and apathetic, which is the danger.
 STORY_TELEMETRY = [
-    {'pulse': 74, 'hands': 32, 'outside': -63, 'oxygen': 90, 'state': 'ok'},
-    {'pulse': 92, 'hands': 30, 'outside': -63, 'oxygen': 50, 'state': 'ok'},
-    {'pulse': 121, 'hands': 24, 'outside': -66, 'oxygen': 30, 'state': 'adjusting'},  # O2 use x1.7 at this pulse: 20 min less
-    {'pulse': 78, 'hands': 33, 'outside': -66, 'oxygen': 33, 'state': 'ok'},  # 25 min later, calm again
+    {'pulse': 72, 'hands': 33, 'outside': -63, 'core': 36.9, 'state': 'ok'},
+    {'pulse': 84, 'hands': 31, 'outside': -63, 'core': 36.8, 'state': 'ok'},
+    {'pulse': 116, 'hands': 16, 'outside': -66, 'core': 36.2, 'state': 'adjusting'},  # storm: stress, cold fingers
+    {'pulse': 56, 'hands': 15, 'outside': -66, 'core': 35.3, 'state': 'adjusting'},  # mild hypothermia: drowsy, pulse slows
+    {'pulse': 74, 'hands': 33, 'outside': -66, 'core': 36.6, 'state': 'ok'},  # the suit heats the whole body
+    {'pulse': 70, 'hands': 33, 'outside': -63, 'core': 36.7, 'state': 'ok'},  # back at the base
 ]
 
 # Where each of the five systems sits on the concept render (percent of width / height).
