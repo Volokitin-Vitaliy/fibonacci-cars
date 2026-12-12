@@ -84,15 +84,13 @@
 </section>
 
 {% with tr=o.trailer %}
-{% comment %}The film, right after the story it retells. While you scroll, the frame opens from a card to the whole
-   screen and a silent 7-second loop of the film plays inside. Upright screens get the 9:16 cut, wide screens the
-   16:9 cut, always in the page language. The full film with sound loads only when someone presses play, and the
+{% comment %}The film, right after the story it retells. The frame fills the screen and a silent 7-second loop of
+   the film plays inside. Upright screens get the 9:16 cut, wide screens the 16:9 cut, always in the page
+   language and in the best codec the browser plays (sources: obsidian.film_sources). The full film with sound loads only when someone presses play, and the
    player grows out of this frame.{% endcomment %}
-<section id="film" class="ob-cine" data-ob-cine aria-label="{{ tr.eyebrow }}"
-         data-preview-wide="{% static 'video/obsidian/preview-'|add:LANG|add:'-16x9.mp4' %}"
-         data-preview-tall="{% static 'video/obsidian/preview-'|add:LANG|add:'-9x16.mp4' %}">
+{{ o.film_sources|json_script:"ob-film-sources" }}
+<section id="film" class="ob-cine" data-ob-cine aria-label="{{ tr.eyebrow }}">
     <div class="ob-cine-stage">
-        <p class="ob-cine-kicker" aria-hidden="true">{{ tr.eyebrow }}</p>
         <button type="button" class="ob-cine-frame" data-ob-play data-ob-cine-frame aria-label="{{ tr.play }}">
             <picture>
                 <source media="(max-aspect-ratio: 1/1)" srcset="{% static 'img/obsidian/trailer-'|add:LANG|add:'-9x16.webp' %}" width="720" height="1280">
@@ -110,8 +108,6 @@
         </div>
 </section>
 <div class="ob-player" data-ob-player hidden role="dialog" aria-modal="true" aria-label="{{ tr.title }}"
-     data-src-wide="{% static 'video/obsidian/trailer-'|add:LANG|add:'-16x9.mp4' %}"
-     data-src-tall="{% static 'video/obsidian/trailer-'|add:LANG|add:'-9x16.mp4' %}"
      data-poster-wide="{% static 'img/obsidian/trailer-'|add:LANG|add:'-16x9.webp' %}"
      data-poster-tall="{% static 'img/obsidian/trailer-'|add:LANG|add:'-9x16.webp' %}">
     <button type="button" class="ob-player-close" data-ob-player-close aria-label="{{ tr.close }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>

@@ -583,52 +583,35 @@
   window.addEventListener('resize', function () { if (Math.abs(window.innerWidth - lastW) < 2) return; lastW = window.innerWidth; build(); });
 })();
 
-/* Film. While the section scrolls past, its frame opens from a card to the whole screen (--p 0 → 1, transform
-   only, so it stays smooth). A silent 7-second loop plays inside while it is on screen; the poster stays when motion
-   is reduced or the visitor saves data. Upright screens get the 9:16 cut, wide screens the 16:9 cut. */
+/* Film sources (obsidian.film_sources): per shape, the film and its loop in up to three codecs, best first.
+   Returns the first one this browser can play. */
+function obFilmSrc(shape, key) {
+  var el = document.getElementById('ob-film-sources');
+  if (!el) return '';
+  var list = (JSON.parse(el.textContent)[shape] || {})[key] || [];
+  var probe = document.createElement('video');
+  for (var i = 0; i < list.length; i++) if (probe.canPlayType(list[i][1])) return list[i][0];
+  return list.length ? list[list.length - 1][0] : '';
+}
+
+/* Film: the frame is full-size from the start, with no zoom. A silent 7-second loop of the film fades in while the
+   section is near the screen; the poster stays when motion is reduced or the visitor saves data. Upright screens get
+   the 9:16 cut, wide screens the 16:9 cut. */
 (function () {
   var cine = document.querySelector('[data-ob-cine]');
   if (!cine) return;
-  var frame = cine.querySelector('[data-ob-cine-frame]');
   var loop = cine.querySelector('[data-ob-cine-loop]');
-  var info = cine.querySelector('[data-ob-cine-info]');
   var tall = window.matchMedia('(max-aspect-ratio: 1/1)');
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var saveData = navigator.connection && navigator.connection.saveData;
-  // Touch screens: no scroll-linked scaling (iOS updates it in steps while the page coasts, so the frame jumps);
-  // the frame opens once, on its own, when it comes into view.
-  var touch = window.matchMedia('(pointer: coarse)').matches;
-  var near = false, ticking = false, lastP = -1;
-  if (touch) cine.classList.add('is-touch');
+  var near = false;
 
-  function startScale() { return tall.matches ? .78 : (window.innerWidth >= 1024 ? .58 : .7); }
-  function render() {
-    ticking = false;
-    var p = 1;
-    if (touch) { cine.style.setProperty('--p', '1'); info.classList.add('is-on'); return; }
-    if (!still.matches) {
-      var r = cine.getBoundingClientRect(), vh = window.innerHeight;
-      // 0 when the section's top reaches the bottom of the screen, 1 once it has opened
-      var run = tall.matches ? vh : Math.max(1, r.height - vh * .35);
-      p = Math.min(1, Math.max(0, (vh - r.top) / run));
-      p = p * p * (3 - 2 * p);
-    }
-    if (Math.abs(p - lastP) < .0015) return;
-    lastP = p;
-    var s0 = startScale(), sc = s0 + (1 - s0) * p;
-    var radius = 28 * (1 - p);
-    frame.style.transform = sc < .9995 ? 'scale(' + sc.toFixed(4) + ')' : 'none';
-    frame.style.borderRadius = (radius / sc).toFixed(2) + 'px';
-    cine.style.setProperty('--p', p.toFixed(3));
-    info.classList.toggle('is-on', p > .85);
-  }
-  function onScroll() { if (near && !ticking) { ticking = true; requestAnimationFrame(render); } }
-
-  function loopSrc() { return cine.getAttribute(tall.matches ? 'data-preview-tall' : 'data-preview-wide'); }
+  function loopSrc() { return obFilmSrc(tall.matches ? 'tall' : 'wide', 'loop'); }
   function playLoop() {
     if (still.matches || saveData || document.hidden || !near || document.documentElement.classList.contains('ob-noscroll')) return;
     var src = loopSrc();
-    if (loop.getAttribute('src') !== src) loop.setAttribute('src', src);
+    if (!src) return;
+    if (loop.getAttribute('src') !== src) { loop.classList.remove('is-playing'); loop.setAttribute('src', src); }
     var pr = loop.play();
     if (pr && pr.catch) pr.catch(function () {});
   }
@@ -637,14 +620,11 @@
 
   new IntersectionObserver(function (es) {
     near = es[0].isIntersecting;
-    if (near && touch) cine.classList.add('is-in');
-    if (near) { lastP = -1; render(); playLoop(); } else pauseLoop();
+    near ? playLoop() : pauseLoop();
   }, { rootMargin: '25% 0px' }).observe(cine);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', function () { lastP = -1; onScroll(); if (near && loop.getAttribute('src') && loop.getAttribute('src') !== loopSrc()) { loop.classList.remove('is-playing'); playLoop(); } });
+  window.addEventListener('resize', function () { if (near && loop.getAttribute('src') !== loopSrc()) playLoop(); });
   document.addEventListener('visibilitychange', function () { document.hidden ? pauseLoop() : playLoop(); });
   cine.addEventListener('ob:player', function (e) { e.detail ? pauseLoop() : playLoop(); });
-  render();
 })();
 
 /* Trailer player: an upright screen plays the 9:16 cut, a wide one the 16:9 cut, each in the page language.
@@ -676,7 +656,7 @@
     opener = e.currentTarget;
     var t = tall.matches;
     video.poster = player.getAttribute(t ? 'data-poster-tall' : 'data-poster-wide');
-    video.src = player.getAttribute(t ? 'data-src-tall' : 'data-src-wide');
+    video.src = obFilmSrc(t ? 'tall' : 'wide', 'film');
     var from = frameClip();
     player.hidden = false;
     document.documentElement.classList.add('ob-noscroll');

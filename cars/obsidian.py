@@ -8,6 +8,9 @@ Texts live here in both languages (long copy, so not in the .po files). To publi
 page later: add a menu link and 'cars:obsidian' to cars/sitemaps.py, and drop noindex
 in views.obsidian_page.
 """
+from pathlib import Path
+
+from django.templatetags.static import static
 
 EMAIL = 'volokitin.vitaliy@icloud.com'
 FOUNDER = {'en': 'Vitalii Volokitin', 'ru': 'Виталий Волокитин'}
@@ -457,10 +460,36 @@ STORY_TELEMETRY = [
 SYSTEM_SPOTS = [(50, 33), (36, 52), (50, 64), (43, 25), (50, 18)]
 
 
+# The film comes in up to three codecs per cut; the browser plays the first one it can. AV1 and HEVC give a much
+# cleaner picture than H.264 at the same size (dark gradients, glow); the plain .mp4 is H.264 for everything else.
+FILM_CODECS = [
+    ('av1', 'video/mp4; codecs="av01.0.09M.10"'),
+    ('hevc', 'video/mp4; codecs="hvc1.1.6.L123.B0"'),
+    ('', 'video/mp4'),
+]
+FILM_DIR = Path(__file__).resolve().parent.parent / 'assets' / 'video' / 'obsidian'
+
+
+def film_sources(lang):
+    """{'wide': {'film': [[url, type], ...], 'loop': [...]}, 'tall': ...} for the files that exist, best codec first."""
+    out = {}
+    for shape, ratio in (('wide', '16x9'), ('tall', '9x16')):
+        out[shape] = {}
+        for key, prefix in (('film', 'trailer'), ('loop', 'preview')):
+            found = []
+            for codec, mime in FILM_CODECS:
+                name = f'{prefix}-{lang}-{ratio}{"." + codec if codec else ""}.mp4'
+                if (FILM_DIR / name).exists():
+                    found.append([static(f'video/obsidian/{name}'), mime])
+            out[shape][key] = found
+    return out
+
+
 def content(lang):
     data = dict(CONTENT['ru'] if lang == 'ru' else CONTENT['en'])
     data['ui'] = UI['ru'] if lang == 'ru' else UI['en']
     lines = data['story'] + [data['story_end']]
     data['story_states'] = list(zip(lines, STORY_TELEMETRY))
     data['systems_spots'] = [(*system, spot) for system, spot in zip(data['systems'], SYSTEM_SPOTS)]
+    data['film_sources'] = film_sources('ru' if lang == 'ru' else 'en')
     return data
