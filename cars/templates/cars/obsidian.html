@@ -93,8 +93,8 @@
     <div class="ob-cine-stage">
         <button type="button" class="ob-cine-frame" data-ob-play data-ob-cine-frame aria-label="{{ tr.play }}">
             <picture>
-                <source media="(max-aspect-ratio: 1/1)" srcset="{% static 'img/obsidian/trailer-'|add:LANG|add:'-9x16.webp' %}" width="720" height="1280">
-                <img src="{% static 'img/obsidian/trailer-'|add:LANG|add:'-16x9.webp' %}" width="1600" height="900" alt="" class="ob-cine-media" loading="lazy" decoding="async">
+                <source media="(max-aspect-ratio: 1/1)" srcset="{% static 'img/obsidian/trailer-'|add:LANG|add:'-9x16.webp' %}" width="1080" height="1920">
+                <img src="{% static 'img/obsidian/trailer-'|add:LANG|add:'-16x9.webp' %}" width="1920" height="1080" alt="" class="ob-cine-media" loading="lazy" decoding="async">
             </picture>
             <video class="ob-cine-media ob-cine-loop" data-ob-cine-loop muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
             <span class="ob-cine-shade" aria-hidden="true"></span>
