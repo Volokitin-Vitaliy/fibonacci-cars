@@ -1755,6 +1755,7 @@ class ChannelTests(TestCase):
         self.assertEqual(ChannelPost.objects.filter(status='skipped').count(), 2)   # older ones not posted
         # A new car arrives: queued, posted only when an hour has passed and it is not night.
         new = self.car(9, photos=1)
+        Car.objects.filter(pk=new.pk).update(created_at=self.at(11))
         ChannelPost.objects.filter(status='sent').update(sent_at=self.at(12))
         self.channel.run(self.at(12) + timedelta(minutes=20))
         self.assertEqual(len(self.sent), 3)
@@ -1765,6 +1766,41 @@ class ChannelTests(TestCase):
         self.assertEqual(self.sent[-1][0], 'sendPhoto')                              # one photo: a single photo post
         self.assertEqual(ChannelPost.objects.get(car=new).status, 'sent')
         self.assertEqual(len(cars), 5)
+
+    def test_newest_first_stale_dropped_repeats_skipped(self):
+        from cars.models import ChannelPost
+        self.car(1)
+        self.channel.run(self.at(12))                                               # first run
+        ChannelPost.objects.update(sent_at=self.at(8))
+        old, newer, newest = self.car(2), self.car(3), self.car(4)
+        Car.objects.filter(pk=old.pk).update(created_at=self.at(12) - timedelta(days=10))   # waited too long
+        Car.objects.filter(pk=newer.pk).update(created_at=self.at(10))
+        Car.objects.filter(pk=newest.pk).update(created_at=self.at(11))
+        self.channel.run(self.at(12))
+        self.assertIn('Model 4', self.sent[-1][2])                                  # newest goes first
+        self.assertEqual(ChannelPost.objects.get(car=old).status, 'skipped')        # stale: never posted
+        # Hollmann lists Model 3 again under a new number: same make, model, year and mileage.
+        again = self.car(5)
+        Car.objects.filter(pk=again.pk).update(model='Model 3', created_at=self.at(11) + timedelta(minutes=30))
+        ChannelPost.objects.filter(status='sent').update(sent_at=self.at(8))
+        self.channel.run(self.at(13))
+        self.assertIn('Model 3', self.sent[-1][2])                                  # the original
+        self.assertEqual(ChannelPost.objects.get(car=again).status, 'skipped')      # the repeat is not posted
+        self.assertEqual(ChannelPost.objects.filter(car__model='Model 3', status='sent').count(), 1)
+        self.assertIn('Posts by status', self.channel.status())
+
+    def test_old_car_back_on_sale_is_not_posted_as_new(self):
+        """A car that was off the site when the channel started (no post record) and comes back later."""
+        from cars.models import ChannelPost
+        self.car(1)
+        away = self.car(2, is_published=False)                                      # off Hollmann at launch
+        self.channel.run(self.at(12))
+        self.assertFalse(ChannelPost.objects.filter(car=away).exists())
+        Car.objects.filter(pk=away.pk).update(is_published=True, created_at=self.at(12) - timedelta(days=60))
+        ChannelPost.objects.update(sent_at=self.at(8))
+        self.channel.run(self.at(13))
+        self.assertEqual(len(self.sent), 1)                                         # only the launch post
+        self.assertEqual(ChannelPost.objects.get(car=away).status, 'skipped')
 
     def test_sold_mark_added_and_removed(self):
         from cars.models import ChannelPost

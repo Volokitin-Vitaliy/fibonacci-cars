@@ -71,6 +71,7 @@ OBSIDIAN_TELEGRAM_CHAT_IDS = [int(x) for x in os.getenv('OBSIDIAN_TELEGRAM_CHAT_
 TELEGRAM_CHANNEL = os.getenv('TELEGRAM_CHANNEL', '').strip()
 TELEGRAM_CHANNEL_INTERVAL_MINUTES = int(os.getenv('TELEGRAM_CHANNEL_INTERVAL_MINUTES', 60))
 TELEGRAM_CHANNEL_QUIET_HOURS = os.getenv('TELEGRAM_CHANNEL_QUIET_HOURS', '23-8')
+TELEGRAM_CHANNEL_MAX_AGE_DAYS = int(os.getenv('TELEGRAM_CHANNEL_MAX_AGE_DAYS', 3))
 
 # Site analytics in the admin (see analytics/). Staff visits are not counted by default.
 ANALYTICS_DISABLED = env_bool('ANALYTICS_DISABLED', False)

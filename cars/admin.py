@@ -150,7 +150,7 @@ class CarAdmin(ModelAdmin):
             if post.status == ChannelPost.Status.SENT:
                 continue
             post.status, post.attempts = ChannelPost.Status.QUEUED, 0
-            if channel.send_one(post):
+            if channel.send_one(post, force=True):
                 posted += 1
             else:
                 failed.append(f'{car}: {post.error or _("not on the site")}')

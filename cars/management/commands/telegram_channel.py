@@ -9,6 +9,7 @@ class Command(BaseCommand):
     """Posts about new cars in the Telegram channel (cars/channel.py).
 
     --check   checks that the bot can post in TELEGRAM_CHANNEL;
+    --status  shows the queue and the last posts;
     --start   first launch: posts the 3 newest cars now, the others already on the site
               are not posted; afterwards new cars go out one an hour;
     (none)    one regular pass (run_scheduler does this every few minutes)."""
@@ -18,6 +19,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument('--check', action='store_true')
         parser.add_argument('--start', action='store_true')
+        parser.add_argument('--status', action='store_true')
         parser.add_argument('--test-count', type=int, default=3)
 
     def handle(self, *args, **options):
@@ -34,6 +36,9 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.ERROR(f'The bot is not an admin with "Post messages" in {chat.get("title")}.'))
             else:
                 self.stdout.write(self.style.SUCCESS(f'OK: the bot can post in "{chat.get("title")}".'))
+            return
+        if options['status']:
+            self.stdout.write(channel.status())
             return
         if options['start']:
             skipped, results = channel.start(options['test_count'])

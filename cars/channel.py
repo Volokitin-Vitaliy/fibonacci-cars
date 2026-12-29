@@ -3,11 +3,15 @@
 Every car that appears on the site (an approved private listing or a new Hollmann car)
 gets a short post: an album of up to 5 photos with the key facts and a link to the site.
 Posts go out one at a time from a queue (one an hour by default, nothing at night),
-so a big import does not flood the channel. When a car leaves the site its post is
+so a big import does not flood the channel. The newest car always goes first; a car that
+has waited longer than TELEGRAM_CHANNEL_MAX_AGE_DAYS is dropped from the queue, and so is a
+car that was on the site before under another record (Hollmann sometimes lists the same car
+again under a new number), so the channel only ever shows fresh cars. When a car leaves the site its post is
 marked "❌ Продано"; if it comes back, the mark is removed.
 
 Settings (.env): TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL (@name or -100… id),
-TELEGRAM_CHANNEL_INTERVAL_MINUTES (60), TELEGRAM_CHANNEL_QUIET_HOURS ("23-8").
+TELEGRAM_CHANNEL_INTERVAL_MINUTES (60), TELEGRAM_CHANNEL_QUIET_HOURS ("23-8"),
+TELEGRAM_CHANNEL_MAX_AGE_DAYS (3).
 Run by run_scheduler every few minutes (`python manage.py telegram_channel`).
 """
 
@@ -153,13 +157,43 @@ def queue_new_cars():
     return created
 
 
-def send_one(post):
-    """Publish one queued post; failures are retried on the next run, up to MAX_ATTEMPTS."""
+def is_repeat(car):
+    """The same car already on the site before under another record: Hollmann sometimes lists a car
+    again under a new number, and it would look new. Same make, model, year and mileage = same car."""
+    if car.mileage_km is None:
+        return False
+    return type(car).objects.filter(
+        make=car.make, model=car.model, year=car.year, mileage_km=car.mileage_km, created_at__lt=car.created_at,
+    ).exclude(pk=car.pk).exists()
+
+
+def drop_stale(now=None):
+    """Queued cars that came to the site too long ago are no longer news: skip them."""
+    from .models import ChannelPost
+    limit = (now or timezone.now()) - timedelta(days=settings.TELEGRAM_CHANNEL_MAX_AGE_DAYS)
+    return ChannelPost.objects.filter(status=ChannelPost.Status.QUEUED, car__created_at__lt=limit) \
+        .update(status=ChannelPost.Status.SKIPPED, error='stale: waited too long in the queue')
+
+
+def next_post():
+    """The newest car in the queue."""
+    from .models import ChannelPost
+    return ChannelPost.objects.filter(status=ChannelPost.Status.QUEUED).select_related('car', 'car__make') \
+        .order_by('-car__created_at', '-queued_at').first()
+
+
+def send_one(post, force=False):
+    """Publish one queued post; failures are retried on the next run, up to MAX_ATTEMPTS.
+    force (the admin's "post now"): post even if it looks like a car seen before."""
     from .models import ChannelPost
     car = post.car
     if not type(car).objects.listed().filter(pk=car.pk).exists():
         post.status = ChannelPost.Status.SKIPPED  # left the site before its turn
         post.save(update_fields=['status'])
+        return False
+    if not force and is_repeat(car):
+        post.status, post.error = ChannelPost.Status.SKIPPED, 'repeat: this car was on the site before under another number'
+        post.save(update_fields=['status', 'error'])
         return False
     ids, kind, error = publish(car)
     post.attempts += 1
@@ -200,16 +234,19 @@ def run(now=None):
         return f'Channel started: posted {sum(ok for _, ok, _ in results)} newest cars, {skipped} older skipped.'
     now = now or timezone.now()
     queued = queue_new_cars()
+    stale = drop_stale(now)
     sent = 0
     last = ChannelPost.objects.filter(status=ChannelPost.Status.SENT).order_by('-sent_at').first()
     interval = timedelta(minutes=settings.TELEGRAM_CHANNEL_INTERVAL_MINUTES)
     if not quiet_now(now) and (last is None or last.sent_at is None or now - last.sent_at >= interval):
-        post = ChannelPost.objects.filter(status=ChannelPost.Status.QUEUED).select_related('car', 'car__make') \
-            .order_by('queued_at').first()
-        if post is not None:
-            sent = int(send_one(post))
+        while (post := next_post()) is not None:  # a skipped repeat lets the next car go in the same pass
+            if send_one(post):
+                sent = 1
+                break
+            if post.status == ChannelPost.Status.QUEUED:  # a send error: retried on the next pass
+                break
     marked = update_sold_marks()
-    return f'Channel: queued {queued}, posted {sent}, sold marks changed {marked}.'
+    return f'Channel: queued {queued}, dropped {stale} stale, posted {sent}, sold marks changed {marked}.'
 
 
 def start(test_count=3):
@@ -224,3 +261,22 @@ def start(test_count=3):
         post = ChannelPost.objects.create(car=car, status=ChannelPost.Status.QUEUED)
         results.append((car, send_one(post), post.error))
     return len(rest), results
+
+
+def status():
+    """What the queue holds now, for `manage.py telegram_channel --status`."""
+    from django.db.models import Count
+    from .models import ChannelPost
+    counts = dict(ChannelPost.objects.values_list('status').annotate(n=Count('id')))
+    lines = ['Posts by status: ' + ', '.join(f'{k} {v}' for k, v in sorted(counts.items()))]
+    queued = ChannelPost.objects.filter(status=ChannelPost.Status.QUEUED).select_related('car', 'car__make')
+    oldest = queued.order_by('car__created_at').first()
+    if oldest:
+        lines.append(f'Oldest car in the queue came to the site {oldest.car.created_at:%Y-%m-%d}.')
+    lines.append('Last 10 posted:')
+    for post in ChannelPost.objects.filter(status=ChannelPost.Status.SENT).select_related('car', 'car__make') \
+            .order_by('-sent_at')[:10]:
+        car = post.car
+        lines.append(f'  {post.sent_at:%m-%d %H:%M}  {car}  (on site since {car.created_at:%Y-%m-%d}, '
+                     f'#{car.external_id or car.pk})')
+    return '\n'.join(lines)
