@@ -1789,6 +1789,19 @@ class ChannelTests(TestCase):
         self.assertEqual(ChannelPost.objects.filter(car__model='Model 3', status='sent').count(), 1)
         self.assertIn('Posts by status', self.channel.status())
 
+    def test_old_car_back_on_sale_is_not_posted_as_new(self):
+        """A car that was off the site when the channel started (no post record) and comes back later."""
+        from cars.models import ChannelPost
+        self.car(1)
+        away = self.car(2, is_published=False)                                      # off Hollmann at launch
+        self.channel.run(self.at(12))
+        self.assertFalse(ChannelPost.objects.filter(car=away).exists())
+        Car.objects.filter(pk=away.pk).update(is_published=True, created_at=self.at(12) - timedelta(days=60))
+        ChannelPost.objects.update(sent_at=self.at(8))
+        self.channel.run(self.at(13))
+        self.assertEqual(len(self.sent), 1)                                         # only the launch post
+        self.assertEqual(ChannelPost.objects.get(car=away).status, 'skipped')
+
     def test_sold_mark_added_and_removed(self):
         from cars.models import ChannelPost
         car = self.car(1)
