@@ -131,11 +131,11 @@
     {% else %}
     {# Stays at the bottom of the screen while the form is filled in: the price is always in view #}
     <div class="sell-bar">
-        <div class="min-w-0 whitespace-nowrap">
-            <div class="text-lg sm:text-xl font-bold leading-tight">{% if payment_required %}€{{ listing_price }}{% else %}{% trans 'Free' %}{% endif %}</div>
-            <div class="text-xs text-neutral-500">{% blocktrans with days=duration %}for {{ days }} days{% endblocktrans %}</div>
+        <div class="min-w-0 whitespace-nowrap flex items-baseline gap-1.5 min-[380px]:gap-2">
+            <span class="text-xl font-bold">{% if payment_required %}€{{ listing_price|floatformat:"-2" }}{% else %}{% trans 'Free' %}{% endif %}</span>
+            <span class="text-sm text-neutral-500">{% blocktrans with days=duration %}{{ days }} days{% endblocktrans %}</span>
         </div>
-        <button type="submit" class="btn btn-primary shrink-0 !px-4 sm:!px-8 !text-[0.72rem] sm:!text-sm">{% if payment_required %}<span class="min-[380px]:hidden">{% trans 'Pay now' %}</span><span class="hidden min-[380px]:inline">{% trans 'Publish and pay' %}</span>{% else %}{% trans 'Publish listing' %}{% endif %}</button>
+        <button type="submit" class="btn btn-primary shrink-0 !px-4 min-[380px]:!px-6 sm:!px-8 !tracking-[0.06em] min-[380px]:!tracking-[0.1em]">{% trans 'Post it' %} <span aria-hidden="true">→</span></button>
     </div>
     {% endif %}
 </form>

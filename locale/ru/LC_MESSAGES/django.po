@@ -2184,3 +2184,10 @@ msgstr "Продайте авто за пару минут"
 
 msgid "No sign-up needed. We set up your cabinet for you."
 msgstr "Без регистрации — кабинет создадим сами."
+
+#, python-format
+msgid "%(days)s days"
+msgstr "%(days)s дней"
+
+msgid "Post it"
+msgstr "Разместить"

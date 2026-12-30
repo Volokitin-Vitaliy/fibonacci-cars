@@ -1453,7 +1453,7 @@ class StaffListingTests(TestCase):
         admin = CustomUser.objects.create_user('staff@example.com', 'S', 'T', 'Sup3r-secret-pw', is_staff=True)
         self.client.force_login(admin)
         page = self.client.get(reverse('cars:add'))
-        self.assertNotContains(page, 'Publish and pay')
+        self.assertNotContains(page, '€10')
         response = self.client.post(reverse('cars:add'), {
             'photos': png(), 'make': Make.get_by_name('Audi').pk, 'model': 'Test', 'price': '1000',
             'currency': 'EUR', 'fuel': 'petrol', 'accident': 'False', 'contact_name': 'S',
@@ -1468,7 +1468,7 @@ class StaffListingTests(TestCase):
     def test_regular_users_still_pay(self):
         self.client.cookies.load(LANG)
         self.client.force_login(make_user())
-        self.assertContains(self.client.get(reverse('cars:add')), 'Publish and pay')
+        self.assertContains(self.client.get(reverse('cars:add')), '€10')
 
 
 @override_settings(MEDIA_ROOT='/tmp/fibonacci-test-media')
@@ -2015,7 +2015,7 @@ class GuestSellTests(TestCase):
         page = self.client.get(reverse('cars:add'))
         self.assertEqual(page.status_code, 200)
         self.assertContains(page, 'name="email"')
-        self.assertContains(page, '€10.00')            # the price is shown at the bottom
+        self.assertContains(page, '€10<')              # the price is shown at the bottom
         self.assertRedirects(self.client.get('/en/cabinet/add/'), reverse('cars:add'), fetch_redirect_response=False)
 
     def test_new_email_gets_an_account_and_goes_to_payment(self):
