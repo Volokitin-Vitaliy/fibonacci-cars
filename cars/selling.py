@@ -114,6 +114,20 @@ def send_paid_email(payment):
     })
 
 
+def send_package_email(payment):
+    """A package is paid: the listings are on the balance."""
+    user = payment.user
+    if user is None:
+        return False
+    from . import packages
+    with translation.override(user.language or settings.LANGUAGE_CODE):
+        cabinet = reverse('cars:add')
+    return mail.send('cars/email/package', [user.email], user.language, {
+        'user': user, 'count': payment.credits, 'amount': payment.amount, 'balance': packages.balance(user),
+        'link': login_links.link(None, user, cabinet, long=True),
+    })
+
+
 def delete_old_drafts(now=None):
     """Unpaid listings older than DRAFT_DAYS are removed, photos included."""
     limit = (now or timezone.now()) - timedelta(days=DRAFT_DAYS)

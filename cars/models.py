@@ -474,11 +474,13 @@ class ImportRun(models.Model):
 
 
 class Payment(models.Model):
-    """A payment for one listing period (WayForPay or Stripe)."""
+    """A payment for one listing period (WayForPay or Stripe), a listing package
+    (`credits` > 0, no car), or one listing taken from a package (provider 'credit')."""
 
     class Provider(models.TextChoices):
         WAYFORPAY = 'wayforpay', 'WayForPay'
         STRIPE = 'stripe', 'Stripe'
+        CREDIT = 'credit', _('From a package')
 
     class Status(models.TextChoices):
         PENDING = 'pending', _('Pending')
@@ -498,6 +500,8 @@ class Payment(models.Model):
     paid_at = models.DateTimeField(null=True, blank=True)
     # When the paid period was started (paid at submission, used on approval).
     used_at = models.DateTimeField(null=True, blank=True)
+    # A package: how many listings were bought (added to the buyer's balance once paid).
+    credits = models.PositiveSmallIntegerField(_('listings in the package'), default=0)
 
     class Meta:
         ordering = ('-created_at',)

@@ -15,14 +15,14 @@ class CustomUserAdmin(UserAdmin, ModelAdmin):
     add_form = UserCreationForm
     change_password_form = AdminPasswordChangeForm
     date_hierarchy = 'date_joined'
-    list_display = ('email', 'last_name', 'first_name', 'phone', 'country', 'language', 'date_joined')
+    list_display = ('email', 'last_name', 'first_name', 'phone', 'country', 'language', 'listing_credits', 'date_joined')
     list_filter = ('is_staff', 'is_active', 'language', 'country')
     search_fields = ('email', 'first_name', 'last_name', 'phone')
     ordering = ('email',)
     fieldsets = (
         (None, {'fields': ('email', 'password')}),
         ('Personal Info', {
-            'fields': ('last_name', 'first_name', 'middle_name', 'phone', 'country', 'language')
+            'fields': ('last_name', 'first_name', 'middle_name', 'phone', 'country', 'language', 'listing_credits')
         }),
         ('Permissions', {
             'fields': ('is_active', 'is_staff', 'is_superuser',

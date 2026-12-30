@@ -20,7 +20,7 @@ from django_countries.fields import Country
 
 from users import captcha
 
-from . import favorites, payments, search, selling, seo, services, telegram
+from . import favorites, packages, payments, search, selling, seo, services, telegram
 from .forms import CarFilterForm, CarForm
 from .models import Car, CarPhoto, Make, Payment
 
@@ -336,13 +336,34 @@ def favorites_page(request):
 @login_required
 def my_cars(request):
     cars = with_cover(request.user.cars.all()).order_by('-created_at')
+    package_list = packages.options()
     return render(request, 'cars/cabinet/my_cars.html', {
         'cars': cars, 'section': 'cars',
         'payment_required': payments.required_for(request.user),
         'listing_price': payments.price(),
         'duration': settings.LISTING_DURATION_DAYS,
         'moderation': settings.LISTING_MODERATION,
+        'packages': package_list, 'max_saving': max([p['saving'] for p in package_list] or [0]),
+        'credits': packages.balance(request.user),
     })
+
+
+@login_required
+@require_POST
+def buy_package(request):
+    try:
+        count = int(request.POST.get('count', ''))
+    except ValueError:
+        count = 0
+    if packages.price_of(count) is None:
+        return redirect('cars:my_cars')
+    try:
+        return payments.start(request, credits=count)
+    except payments.PaymentsNotConfigured:
+        messages.error(request, _('Online payment is not available yet.'))
+    except Exception:
+        messages.error(request, _('The payment could not be started. Please try again later.'))
+    return redirect(reverse('cars:my_cars') + '#packages')
 
 
 def car_create(request):
@@ -367,7 +388,7 @@ def car_create(request):
     return render(request, 'cars/cabinet/car_form.html', {
         'form': form, 'guest_form': guest_form, 'draft': draft, 'section': 'add',
         'duration': settings.LISTING_DURATION_DAYS, 'moderation': settings.LISTING_MODERATION,
-        'payment_required': pay, 'listing_price': payments.price(),
+        'payment_required': pay, 'listing_price': payments.price(), 'credits': packages.balance(user),
         'max_photos': settings.LISTING_MAX_PHOTOS,
         'photos': draft.photos.all() if draft else (), 'draft_days': selling.DRAFT_DAYS,
         'removed_photos': request.POST.getlist('remove_photo'),
@@ -391,6 +412,8 @@ def _submit_new_car(request, form, guest_form):
         request.session['draft_email'] = owner.email
         return redirect('cars:draft_saved')
     if pay:
+        if not new_account and packages.use_for(car, owner):
+            return _published_from_package(request, car)
         if new_account:
             selling.send_draft_email(request, car, owner, new_account=True)
         return _start_payment(request, car)
@@ -407,6 +430,17 @@ def _publish_new_car(request, car):
         messages.success(request, _('Your listing is published for %(days)s days.')
                          % {'days': settings.LISTING_DURATION_DAYS})
     return redirect(car)
+
+
+def _published_from_package(request, car):
+    car.refresh_from_db()
+    left = packages.balance(request.user)
+    if car.is_listing_active:
+        text = _('Posted from your package. Listings left: %(n)s.')
+    else:
+        text = _('Posted from your package and sent for review. Listings left: %(n)s.')
+    messages.success(request, text % {'n': left})
+    return redirect(f"{reverse('cars:my_cars')}?paid={car.pk}#car-{car.pk}")
 
 
 def draft_saved(request):
@@ -463,10 +497,14 @@ def car_activate(request, pk):
             car.moderation = Car.Moderation.PENDING
             car.save(update_fields=['moderation'])
             return _publish_new_car(request, car)
+        if packages.use_for(car, request.user):
+            return _published_from_package(request, car)
         return _start_payment(request, car)
     elif not car.is_approved:
         messages.error(request, _('The listing can be activated after it has been approved.'))
     elif payments.required_for(request.user):
+        if packages.use_for(car, request.user):
+            return _published_from_package(request, car)
         return _start_payment(request, car)
     else:
         car.activate()
@@ -497,6 +535,9 @@ def _start_payment(request, car):
 def _payment_message(request, payment):
     if payment is None:
         messages.error(request, _('We could not confirm the payment.'))
+    elif payment.status == Payment.Status.PAID and payment.credits:
+        messages.success(request, _('Payment received: %(n)s listings added. Listings left: %(left)s.')
+                         % {'n': payment.credits, 'left': packages.balance(payment.user)})
     elif payment.status == Payment.Status.PAID:
         car = payment.car
         if car and car.is_listing_active:
@@ -526,6 +567,8 @@ def _back_from_payment(request, payment):
         # Keep the sign-in time: the links in the emails stay valid (they stop working on a sign-in).
         type(payer).objects.filter(pk=payer.pk).update(last_login=last_login)
     _payment_message(request, payment)
+    if payment.credits:
+        return redirect(reverse('cars:my_cars') + '#packages')
     if payment.car_id:
         return redirect(f"{reverse('cars:my_cars')}?paid={payment.car_id}#car-{payment.car_id}")
     return redirect('cars:my_cars')

@@ -178,7 +178,7 @@ class FavoriteAdmin(ModelAdmin):
 
 @admin.register(Payment)
 class PaymentAdmin(ModelAdmin):
-    list_display = ('created_at', 'car', 'user', 'amount', 'currency', 'provider', 'status',
+    list_display = ('created_at', 'car', 'credits', 'user', 'amount', 'currency', 'provider', 'status',
                     'paid_at', 'used_at')
     list_filter = ('status', 'provider')
     search_fields = ('reference', 'user__email')
