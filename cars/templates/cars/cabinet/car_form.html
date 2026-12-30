@@ -132,8 +132,12 @@
     {# Stays at the bottom of the screen while the form is filled in: the price is always in view #}
     <div class="sell-bar">
         <div class="min-w-0 whitespace-nowrap flex items-baseline gap-1.5 min-[380px]:gap-2">
+            {% if payment_required and credits %}
+            <span class="flex flex-col leading-tight"><span class="text-base font-bold">{% trans 'From package' %}</span><span class="text-xs text-neutral-500">{% blocktrans count n=credits %}{{ n }} left{% plural %}{{ n }} left{% endblocktrans %}</span></span>
+            {% else %}
             <span class="text-xl font-bold">{% if payment_required %}€{{ listing_price|floatformat:"-2" }}{% else %}{% trans 'Free' %}{% endif %}</span>
             <span class="text-sm text-neutral-500">{% blocktrans with days=duration %}{{ days }} days{% endblocktrans %}</span>
+            {% endif %}
         </div>
         <button type="submit" class="btn btn-primary shrink-0 !px-4 min-[380px]:!px-6 sm:!px-8 !tracking-[0.06em] min-[380px]:!tracking-[0.1em]">{% trans 'Post it' %} <span aria-hidden="true">→</span></button>
     </div>

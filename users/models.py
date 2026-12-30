@@ -44,6 +44,8 @@ class CustomUser(AbstractUser):
     # Set when the owner clicks the link in the sign-up email (or signs in with Google /
     # Apple, which confirm the address). New sign-ups stay inactive until then.
     email_verified = models.BooleanField(_('email verified'), default=False)
+    # Listings bought in packages (3, 5, 10) and not used yet; they never expire.
+    listing_credits = models.PositiveIntegerField(_('listings left from packages'), default=0)
 
     username = None
 

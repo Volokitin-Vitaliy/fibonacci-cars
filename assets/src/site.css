@@ -803,3 +803,33 @@ p.ob-metal-text { padding-bottom: .15em; margin-bottom: -.15em; }
     html.kb-open .bottom-nav { display: none !important; }
     html.kb-open .sell-bar { visibility: hidden; }   /* keeps its place: the page does not jump */
 }
+
+/* Listing balance and packages in the cabinet: rows on phones, cards on wider screens. */
+.balance-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: 1.25rem 1.4rem; border-radius: 1.25rem;
+    background: radial-gradient(30rem 10rem at 0% 0%, rgba(59,130,246,.16), transparent 70%), rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.1);
+}
+.package-steps { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1rem; font-size: .85rem; color: #a3a3a3; }
+.package-steps li { display: flex; align-items: center; gap: .5rem; }
+.package-steps span { display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 999px; font-size: .7rem; color: #fff; border: 1px solid rgba(255,255,255,.25); }
+.package-card {
+    position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 1.1rem 1.1rem 1.1rem 1.25rem; border-radius: 1.25rem;
+    background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.1); transition: border-color .2s, transform .2s;
+}
+.package-card:hover { border-color: rgba(255,255,255,.22); }
+.package-card.is-best { border-color: rgba(96,165,250,.5); background: linear-gradient(180deg, rgba(59,130,246,.12), rgba(255,255,255,.02)); }
+.package-count { display: flex; flex-direction: column; font-size: 2.25rem; font-weight: 800; line-height: 1; min-width: 3.2rem; }
+.package-count span { margin-top: .3rem; font-size: .7rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: #8a8a8a; }
+.package-saving { font-size: .75rem; font-weight: 600; color: #34d399; background: rgba(52,211,153,.12); padding: .1rem .45rem; border-radius: 999px; }
+.package-badge {
+    position: absolute; top: -.65rem; left: 1.1rem; padding: .15rem .6rem; border-radius: 999px;
+    font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; background: #3b82f6; color: #fff;
+}
+@media (min-width: 640px) {
+    .package-card { flex-direction: column; align-items: stretch; padding: 1.6rem 1.4rem 1.4rem; gap: 1.5rem; }
+    .package-card:hover { transform: translateY(-2px); }
+    .package-count { font-size: 3rem; }
+}

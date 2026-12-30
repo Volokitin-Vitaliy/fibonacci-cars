@@ -1,0 +1,8 @@
+{% load i18n %}{% blocktrans with name=user.first_name %}Hello {{ name }},{% endblocktrans %}
+
+{% blocktrans count n=count %}{{ n }} listing has been added to your balance.{% plural %}{{ n }} listings have been added to your balance.{% endblocktrans %} {% blocktrans with n=balance %}Listings left: {{ n }}. They never expire.{% endblocktrans %}
+
+{% trans 'Open your cabinet (the link signs you in, it works once):' %}
+{{ link }}
+
+FIBONACCI

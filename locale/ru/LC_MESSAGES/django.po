@@ -2191,3 +2191,155 @@ msgstr "%(days)s дней"
 
 msgid "Post it"
 msgstr "Разместить"
+
+msgid "Listings never expire: use them whenever you like."
+msgstr "Размещения не сгорают — используйте, когда удобно."
+
+msgid "From a package"
+msgstr "Из пакета"
+
+msgid "From package"
+msgstr "Из пакета"
+
+msgid "listings in the package"
+msgstr "размещений в пакете"
+
+msgid "listings left from packages"
+msgstr "осталось размещений из пакетов"
+
+msgid "Online payment is not available yet."
+msgstr "Онлайн-оплата пока недоступна."
+
+#, python-format
+msgid "Posted from your package. Listings left: %(n)s."
+msgstr "Размещено из пакета. Осталось размещений: %(n)s."
+
+#, python-format
+msgid "Posted from your package and sent for review. Listings left: %(n)s."
+msgstr ""
+"Размещено из пакета и отправлено на проверку. Осталось размещений: %(n)s."
+
+#, python-format
+msgid "Payment received: %(n)s listings added. Listings left: %(left)s."
+msgstr ""
+"Оплата получена: добавлено размещений — %(n)s. Всего на балансе: %(left)s."
+
+msgid "Listing packages"
+msgstr "Пакеты размещений"
+
+msgid "Buy several at once and save. They never expire."
+msgstr "Берите сразу несколько — так дешевле. Размещения не сгорают."
+
+msgid "On your balance"
+msgstr "На балансе"
+
+msgid "Best value"
+msgstr "Выгоднее всего"
+
+#, python-format
+msgid "€%(each)s each"
+msgstr "€%(each)s за одно"
+
+msgid "Buy"
+msgstr "Купить"
+
+#, python-format
+msgid "Listings left: %(n)s. They never expire."
+msgstr "Осталось размещений: %(n)s. Они не сгорают."
+
+msgid "Package paid"
+msgstr "Пакет оплачен"
+
+#, python-format
+msgid "Package of %(n)s listing"
+msgid_plural "Package of %(n)s listings"
+msgstr[0] "Пакет из %(n)s размещения"
+msgstr[1] "Пакет из %(n)s размещений"
+msgstr[2] "Пакет из %(n)s размещений"
+
+#, python-format
+msgid "%(n)s listing left"
+msgid_plural "%(n)s listings left"
+msgstr[0] "Осталось %(n)s размещение"
+msgstr[1] "Осталось %(n)s размещения"
+msgstr[2] "Осталось %(n)s размещений"
+
+#, python-format
+msgid "%(n)s listing"
+msgid_plural "%(n)s listings"
+msgstr[0] "%(n)s размещение"
+msgstr[1] "%(n)s размещения"
+msgstr[2] "%(n)s размещений"
+
+#, python-format
+msgid "%(n)s left"
+msgid_plural "%(n)s left"
+msgstr[0] "осталось %(n)s"
+msgstr[1] "осталось %(n)s"
+msgstr[2] "осталось %(n)s"
+
+#, python-format
+msgid "Package paid: %(n)s listing on FIBONACCI"
+msgid_plural "Package paid: %(n)s listings on FIBONACCI"
+msgstr[0] "Пакет оплачен: %(n)s размещение на FIBONACCI"
+msgstr[1] "Пакет оплачен: %(n)s размещения на FIBONACCI"
+msgstr[2] "Пакет оплачен: %(n)s размещений на FIBONACCI"
+
+#, python-format
+msgid "%(n)s listing has been added to your balance."
+msgid_plural "%(n)s listings have been added to your balance."
+msgstr[0] "На баланс добавлено %(n)s размещение."
+msgstr[1] "На баланс добавлено %(n)s размещения."
+msgstr[2] "На баланс добавлено %(n)s размещений."
+
+msgid "Listing balance"
+msgstr "Баланс размещений"
+
+msgid "Used automatically when you add or renew a car. No payment each time."
+msgstr "Списываются автоматически — платить за каждое авто не нужно."
+
+#, python-format
+msgid "€%(price)s per listing"
+msgstr "€%(price)s за объявление"
+
+#, python-format
+msgid "Or buy a package and save up to 30%."
+msgstr "Или возьмите пакет — до −30%."
+
+msgid "Top up"
+msgstr "Пополнить"
+
+msgid "See packages"
+msgstr "Смотреть пакеты"
+
+msgid "Buy a package"
+msgstr "Купите пакет"
+
+msgid "Add cars without paying each time"
+msgstr "Добавляйте авто без оплаты"
+
+msgid "One listing is used per car"
+msgstr "Одно авто — одно размещение"
+
+#, python-format
+msgid ""
+"Each listing is live for %(duration)s days after a quick review, then you "
+"can renew it."
+msgstr ""
+"Объявление публикуется на %(duration)s дней после быстрой проверки, потом "
+"его можно продлить."
+
+#, python-format
+msgid "Each listing is live for %(duration)s days, then you can renew it."
+msgstr ""
+"Объявление публикуется на %(duration)s дней, потом его можно продлить."
+
+msgid "listing"
+msgid_plural "listings"
+msgstr[0] "размещение"
+msgstr[1] "размещения"
+msgstr[2] "размещений"
+
+#, python-format
+msgid "Or buy a package and save up to %(n)s%%."
+msgstr "Или возьмите пакет — до −%(n)s%%."

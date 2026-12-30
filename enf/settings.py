@@ -247,6 +247,10 @@ SESSION_SAVE_EVERY_REQUEST = True
 # Listings created by users from their cabinet.
 LISTING_DURATION_DAYS = int(os.getenv('LISTING_DURATION_DAYS', 30))
 LISTING_PRICE_EUR = os.getenv('LISTING_PRICE_EUR', '10.00')
+# Packages bought in the cabinet: number of listings -> price in EUR. The listings
+# go to the account's balance and never expire.
+LISTING_PACKAGES = {3: os.getenv('LISTING_PACKAGE_3_EUR', '27.00'), 5: os.getenv('LISTING_PACKAGE_5_EUR', '40.00'),
+                    10: os.getenv('LISTING_PACKAGE_10_EUR', '70.00')}
 # When True, submitting a listing (and reactivating an expired one) costs
 # LISTING_PRICE_EUR, paid through PAYMENT_PROVIDER.
 LISTING_PAYMENT_REQUIRED = env_bool('LISTING_PAYMENT_REQUIRED', False)

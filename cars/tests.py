@@ -2168,3 +2168,77 @@ class PaymentReturnTests(TestCase):
         response = self.client.post(f"{reverse('wayforpay_return')}?t={token}", {})
         from urllib.parse import parse_qs, urlsplit
         self.assertEqual(parse_qs(urlsplit(response['Location']).query)['t'], [token])
+
+
+@override_settings(MEDIA_ROOT='/tmp/fibonacci-test-media', LISTING_PAYMENT_REQUIRED=True,
+                   PAYMENT_PROVIDER='stripe', STRIPE_SECRET_KEY='sk_test_x', LISTING_MODERATION=True)
+class PackageTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+        from django.utils import translation as tr
+        cache.clear()
+        tr.activate('en')
+        self.addCleanup(tr.deactivate)
+        self.client.cookies.load(LANG)
+        self.user = make_user()
+        self.client.force_login(self.user)
+
+    def car_data(self, **extra):
+        return {'photos': png(), 'make': Make.get_by_name('Audi').pk, 'model': 'RS6', 'price': '50000',
+                'currency': 'EUR', 'fuel': 'petrol', 'accident': 'False', 'contact_name': 'Ivan Petrov',
+                'contact_phone': '+49 151 0000001', 'country': 'DE', **extra}
+
+    def test_cabinet_shows_packages(self):
+        page = self.client.get(reverse('cars:my_cars'))
+        for text in ('€27', '€40', '€70', '−10%', '−20%', '−30%', 'Best value'):
+            self.assertContains(page, text)
+
+    @mock.patch('cars.payments.stripe.checkout.Session.create')
+    def test_buying_a_package_adds_listings(self, create):
+        create.return_value = FakeSessionObj(id='cs_pack', url='https://checkout.stripe.com/c/cs_pack')
+        response = self.client.post(reverse('cars:buy_package'), {'count': '5'})
+        self.assertRedirects(response, 'https://checkout.stripe.com/c/cs_pack', fetch_redirect_response=False)
+        self.assertEqual(create.call_args.kwargs['line_items'][0]['price_data']['unit_amount'], 4000)
+        payment = Payment.objects.get()
+        self.assertEqual((payment.credits, payment.amount, payment.car), (5, Decimal('40.00'), None))
+        with self.captureOnCommitCallbacks(execute=True):
+            payments.fulfill('cs_pack', paid=True)
+            payments.fulfill('cs_pack', paid=True)          # reported twice, added once
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.listing_credits, 5)
+        self.assertTrue(any('Package paid' in m.subject for m in mail.outbox))
+
+    def test_unknown_package_is_refused(self):
+        self.assertRedirects(self.client.post(reverse('cars:buy_package'), {'count': '7'}),
+                             reverse('cars:my_cars'), fetch_redirect_response=False)
+        self.assertFalse(Payment.objects.exists())
+
+    @mock.patch('cars.payments.start')
+    def test_new_listing_uses_the_balance(self, start):
+        CustomUser.objects.filter(pk=self.user.pk).update(listing_credits=2)
+        self.assertContains(self.client.get(reverse('cars:add')), 'From package')
+        self.client.post(reverse('cars:add'), self.car_data())
+        start.assert_not_called()
+        car = Car.objects.get()
+        self.assertTrue(car.is_pending)                     # goes to review as after a card payment
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.listing_credits, 1)
+        services.approve(car)
+        car.refresh_from_db()
+        self.assertTrue(car.is_listing_active)
+        self.assertEqual(ListingPeriod.objects.get(car=car).method, 'credit')
+
+    @mock.patch('cars.payments.start', side_effect=lambda request, car=None, credits=0: redirect('/pay/'))
+    def test_without_balance_the_listing_is_paid(self, start):
+        response = self.client.post(reverse('cars:add'), self.car_data())
+        self.assertRedirects(response, '/pay/', fetch_redirect_response=False)
+
+    def test_reactivation_uses_the_balance(self):
+        car = make_listing(self.user)
+        car.deactivate()
+        CustomUser.objects.filter(pk=self.user.pk).update(listing_credits=1)
+        self.client.post(reverse('cars:activate', args=[car.pk]))
+        car.refresh_from_db()
+        self.assertTrue(car.is_listing_active)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.listing_credits, 0)

@@ -79,13 +79,22 @@ def payer_from_return(payment, token):
     return payment.user if cache.add(f'payment-return:{payment.reference}', 1, RETURN_MAX_AGE) else None
 
 
-def start(request, car):
-    """Create a payment for the car and send the user to the payment page."""
+def start(request, car=None, credits=0):
+    """Create a payment for the car (or for a package of `credits` listings) and send
+    the user to the payment page."""
     if not is_configured():
         raise PaymentsNotConfigured
     if provider() == Payment.Provider.WAYFORPAY:
-        return _wayforpay_start(request, car)
-    return redirect(_stripe_start(request, car))
+        return _wayforpay_start(request, car, credits)
+    return redirect(_stripe_start(request, car, credits))
+
+
+def _order(car, credits):
+    """(amount, product name, reference prefix) for a listing or a package."""
+    from . import packages
+    if credits:
+        return packages.price_of(credits), f'FIBONACCI: {credits} listings', f'FIB-P{credits}'
+    return price(), f'FIBONACCI: {car.make.name} {car.model}', f'FIB-{car.pk}'
 
 
 # --- Fulfilment (shared) -----------------------------------------------------
@@ -104,7 +113,11 @@ def fulfill(reference, paid):
         payment.status = Payment.Status.PAID
         payment.paid_at = timezone.now()
         payment.save(update_fields=['status', 'paid_at'])
-        if payment.car is not None:
+        if payment.credits:
+            from . import packages, selling
+            packages.add(payment.user, payment.credits)
+            transaction.on_commit(lambda: selling.send_package_email(payment))
+        elif payment.car is not None:
             apply_to_car(payment)
             from . import selling
             transaction.on_commit(lambda: selling.send_paid_email(payment))
@@ -144,15 +157,15 @@ def _merchant_domain(request):
     return settings.WAYFORPAY_DOMAIN or urlparse(settings.SITE_URL).hostname or request.get_host()
 
 
-def _wayforpay_start(request, car):
-    amount = price()
+def _wayforpay_start(request, car, credits=0):
+    amount, product, prefix = _order(car, credits)
     currency = settings.WAYFORPAY_CURRENCY
-    reference = f'FIB-{car.pk}-{uuid.uuid4().hex[:10]}'
+    reference = f'{prefix}-{uuid.uuid4().hex[:10]}'
     order_date = int(time.time())
-    product = f'FIBONACCI: {car.make.name} {car.model}'[:255]
+    product = product[:255]
     domain = _merchant_domain(request)
     Payment.objects.create(car=car, user=request.user, amount=amount, currency=currency,
-                           provider=Payment.Provider.WAYFORPAY, reference=reference)
+                           provider=Payment.Provider.WAYFORPAY, reference=reference, credits=credits)
     fields = {
         'merchantAccount': settings.WAYFORPAY_MERCHANT_ACCOUNT,
         'merchantAuthType': 'SimpleSignature',
@@ -173,7 +186,7 @@ def _wayforpay_start(request, car):
         fields['merchantAccount'], domain, reference, order_date, fields['amount'], currency,
         product, 1, fields['amount'])
     return render(request, 'cars/payment_redirect.html', {
-        'action': WAYFORPAY_URL, 'fields': fields, 'car': car, 'amount': amount,
+        'action': WAYFORPAY_URL, 'fields': fields, 'car': car, 'credits': credits, 'amount': amount,
         'duration': settings.LISTING_DURATION_DAYS,
     })
 
@@ -234,26 +247,24 @@ def _stripe():
     return stripe
 
 
-def _stripe_start(request, car):
-    amount = price()
+def _stripe_start(request, car, credits=0):
+    amount, product, _prefix = _order(car, credits)
+    name = product if credits else f'FIBONACCI: {car} — {settings.LISTING_DURATION_DAYS} days'
+    car_id = car.pk if car else None
     session = _stripe().checkout.Session.create(
         mode='payment',
         customer_email=request.user.email,
         line_items=[{
             'quantity': 1,
-            'price_data': {
-                'currency': 'eur',
-                'unit_amount': int(amount * 100),
-                'product_data': {'name': f'FIBONACCI: {car} — {settings.LISTING_DURATION_DAYS} days'},
-            },
+            'price_data': {'currency': 'eur', 'unit_amount': int(amount * 100), 'product_data': {'name': name}},
         }],
-        metadata={'car_id': str(car.pk), 'user_id': str(request.user.pk)},
+        metadata={'car_id': str(car_id or ''), 'user_id': str(request.user.pk), 'credits': str(credits)},
         success_url=(request.build_absolute_uri(reverse('cars:payment_success'))
-                     + '?session_id={CHECKOUT_SESSION_ID}&t=' + return_token(f'car-{car.pk}-user-{request.user.pk}')),
+                     + '?session_id={CHECKOUT_SESSION_ID}&t=' + return_token(f'car-{car_id}-user-{request.user.pk}')),
         cancel_url=request.build_absolute_uri(reverse('cars:my_cars')),
     )
     Payment.objects.create(car=car, user=request.user, amount=amount, currency='EUR',
-                           provider=Payment.Provider.STRIPE, reference=session.id)
+                           provider=Payment.Provider.STRIPE, reference=session.id, credits=credits)
     return session.url
 
 

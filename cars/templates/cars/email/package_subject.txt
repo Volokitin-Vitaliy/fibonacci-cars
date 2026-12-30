@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktrans count n=count %}Package paid: {{ n }} listing on FIBONACCI{% plural %}Package paid: {{ n }} listings on FIBONACCI{% endblocktrans %}

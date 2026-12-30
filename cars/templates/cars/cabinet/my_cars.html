@@ -6,10 +6,23 @@
     <h2 class="text-xl font-semibold">{% trans 'My listings' %}</h2>
     <a href="{% url 'cars:add' %}" class="btn btn-primary">+ {% trans 'Add a vehicle' %}</a>
 </div>
-<p class="text-sm text-neutral-400 mb-8 max-w-2xl">
-    {% if moderation %}{% trans 'New and edited listings are published after a moderator approves them.' %} {% endif %}{% blocktrans %}Each listing is published for {{ duration }} days. When the period ends, the listing is deactivated and hidden until you activate it again.{% endblocktrans %}
-    {% if payment_required %}{% blocktrans %}A listing costs €{{ listing_price }} for {{ duration }} days; it is paid when you submit it and when you reactivate it.{% endblocktrans %}{% else %}{% trans 'Listings are free for now.' %}{% endif %}
-</p>
+<p class="text-sm text-neutral-400 mb-6 max-w-2xl">{% if moderation %}{% blocktrans %}Each listing is live for {{ duration }} days after a quick review, then you can renew it.{% endblocktrans %}{% else %}{% blocktrans %}Each listing is live for {{ duration }} days, then you can renew it.{% endblocktrans %}{% endif %}</p>
+
+{% if payment_required %}
+<div class="balance-card mb-8">
+    <div class="min-w-0">
+        <div class="text-[0.68rem] uppercase tracking-[0.25em] text-neutral-500">{% trans 'Listing balance' %}</div>
+        {% if credits %}
+        <div class="mt-1 flex items-baseline gap-2"><span class="text-4xl font-bold leading-none">{{ credits }}</span><span class="text-neutral-400">{% blocktrans count n=credits %}listing{% plural %}listings{% endblocktrans %}</span></div>
+        <p class="text-sm text-neutral-400 mt-2">{% trans 'Used automatically when you add or renew a car. No payment each time.' %}</p>
+        {% else %}
+        <div class="mt-1 text-lg font-semibold">{% blocktrans with price=listing_price|floatformat:"-2" %}€{{ price }} per listing{% endblocktrans %}</div>
+        <p class="text-sm text-neutral-400 mt-1">{% blocktrans with n=max_saving %}Or buy a package and save up to {{ n }}%.{% endblocktrans %}</p>
+        {% endif %}
+    </div>
+    <a href="#packages" class="btn {% if credits %}btn-outline{% else %}btn-primary{% endif %} shrink-0">{% if credits %}{% trans 'Top up' %}{% else %}{% trans 'See packages' %}{% endif %}</a>
+</div>
+{% endif %}
 
 <div class="space-y-4">
 {% for car in cars %}
@@ -78,4 +91,31 @@
     </div>
 {% endfor %}
 </div>
+{% if payment_required %}
+<section id="packages" class="mt-16 scroll-mt-28">
+    <h2 class="text-xl font-semibold">{% trans 'Listing packages' %}</h2>
+    <p class="text-sm text-neutral-400 mt-1">{% trans 'Buy several at once and save. They never expire.' %}</p>
+    <ol class="package-steps">
+        <li><span>1</span>{% trans 'Buy a package' %}</li>
+        <li><span>2</span>{% trans 'Add cars without paying each time' %}</li>
+        <li><span>3</span>{% trans 'One listing is used per car' %}</li>
+    </ol>
+    <div class="grid sm:grid-cols-3 gap-3 sm:gap-4 mt-6">
+        {% for p in packages %}
+        <form method="post" action="{% url 'cars:buy_package' %}" class="package-card {% if forloop.last %}is-best{% endif %}">
+            {% csrf_token %}<input type="hidden" name="count" value="{{ p.count }}">
+            {% if forloop.last %}<span class="package-badge">{% trans 'Best value' %}</span>{% endif %}
+            <div class="flex items-center gap-4 sm:block min-w-0">
+                <div class="package-count">{{ p.count }}<span>{% blocktrans count n=p.count %}listing{% plural %}listings{% endblocktrans %}</span></div>
+                <div class="sm:mt-5">
+                    <div class="flex items-baseline gap-2"><span class="text-2xl font-bold">€{{ p.price|floatformat:"-2" }}</span>{% if p.saving %}<span class="package-saving">−{{ p.saving }}%</span>{% endif %}</div>
+                    <div class="text-xs text-neutral-500 mt-0.5">{% blocktrans with each=p.per_listing|floatformat:"-2" %}€{{ each }} each{% endblocktrans %}</div>
+                </div>
+            </div>
+            <button type="submit" class="btn {% if forloop.last %}btn-primary{% else %}btn-outline{% endif %} shrink-0 sm:w-full !px-5">{% trans 'Buy' %}</button>
+        </form>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 {% endblock %}

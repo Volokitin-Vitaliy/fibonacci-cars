@@ -4,9 +4,9 @@
 {% block content %}
 <section class="max-w-md mx-auto px-4 py-20 text-center">
     <h1 class="text-2xl font-bold">{% trans 'Payment' %}</h1>
-    <p class="text-neutral-400 mt-3">{{ car.make.name }} {{ car.model }}</p>
+    <p class="text-neutral-400 mt-3">{% if credits %}{% blocktrans count n=credits %}Package of {{ n }} listing{% plural %}Package of {{ n }} listings{% endblocktrans %}{% else %}{{ car.make.name }} {{ car.model }}{% endif %}</p>
     <p class="text-3xl font-semibold mt-6">€{{ amount|money }}</p>
-    <p class="text-sm text-neutral-500 mt-2">{% blocktrans with days=duration|default:30 %}Listing for {{ days }} days{% endblocktrans %}</p>
+    <p class="text-sm text-neutral-500 mt-2">{% if credits %}{% trans 'Listings never expire: use them whenever you like.' %}{% else %}{% blocktrans with days=duration|default:30 %}Listing for {{ days }} days{% endblocktrans %}{% endif %}</p>
     <form id="pay-form" method="post" action="{{ action }}" accept-charset="utf-8" class="mt-10">
         {% for name, value in fields.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
         <button type="submit" class="btn btn-primary w-full">{% trans 'Go to payment' %} →</button>
