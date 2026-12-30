@@ -191,7 +191,7 @@
         </div>
 
         <div class="footer-bottom">
-            <span>© {% now "Y" %} FIBONACCI</span>
+            {% now "Y" as this_year %}<span>© {% if this_year < "2027" %}2027{% else %}{{ this_year }}{% endif %} FIBONACCI</span>
             <a href="mailto:{{ contact_email }}" class="hover:text-white transition">{{ contact_email }}</a>
             <a href="#top" class="footer-top">{% trans 'Back to top' %} <span aria-hidden="true">↑</span></a>
         </div>

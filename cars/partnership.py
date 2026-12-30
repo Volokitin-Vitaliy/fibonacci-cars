@@ -4,7 +4,7 @@ Edit this list to change the page."""
 from django.utils.translation import gettext_lazy as _
 
 EMAIL = 'fibonacci.iox@gmail.com'
-FOLLOWERS = '120K+'
+FOLLOWERS = '130K+'
 
 LINKS = [
     # (title, url, icon, primary)
