@@ -1,4 +1,5 @@
 import json
+import time
 import re
 from datetime import timedelta
 from decimal import Decimal
@@ -9,7 +10,8 @@ from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core import mail
 from django.core.management import call_command
-from django.test import TestCase, override_settings
+from django.shortcuts import redirect
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
@@ -1451,7 +1453,7 @@ class StaffListingTests(TestCase):
         admin = CustomUser.objects.create_user('staff@example.com', 'S', 'T', 'Sup3r-secret-pw', is_staff=True)
         self.client.force_login(admin)
         page = self.client.get(reverse('cars:add'))
-        self.assertNotContains(page, 'Continue to payment')
+        self.assertNotContains(page, 'Publish and pay')
         response = self.client.post(reverse('cars:add'), {
             'photos': png(), 'make': Make.get_by_name('Audi').pk, 'model': 'Test', 'price': '1000',
             'currency': 'EUR', 'fuel': 'petrol', 'accident': 'False', 'contact_name': 'S',
@@ -1466,7 +1468,7 @@ class StaffListingTests(TestCase):
     def test_regular_users_still_pay(self):
         self.client.cookies.load(LANG)
         self.client.force_login(make_user())
-        self.assertContains(self.client.get(reverse('cars:add')), 'Continue to payment')
+        self.assertContains(self.client.get(reverse('cars:add')), 'Publish and pay')
 
 
 @override_settings(MEDIA_ROOT='/tmp/fibonacci-test-media')
@@ -1983,3 +1985,141 @@ class InvestorFormTests(TestCase):
                 self.post()
             self.assertContains(self.post(), 'Too many requests')
         self.assertEqual(InvestorLead.objects.count(), 5)
+
+
+@override_settings(MEDIA_ROOT='/tmp/fibonacci-test-media', LISTING_PAYMENT_REQUIRED=True,
+                   PAYMENT_PROVIDER='stripe', STRIPE_SECRET_KEY='sk_test_x', LISTING_MODERATION=True)
+class GuestSellTests(TestCase):
+    """Selling without signing up: auto account, drafts, sign-in links."""
+
+    def setUp(self):
+        from django.utils import translation
+        translation.activate('en')
+        self.addCleanup(translation.deactivate)
+        self.client.cookies.load(LANG)
+        from django.core.cache import cache
+        cache.clear()
+        patcher = mock.patch('cars.payments.start', side_effect=lambda request, car: redirect('/pay/'))
+        self.start = patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def data(self, **extra):
+        return {'photos': png(), 'make': Make.get_by_name('Audi').pk, 'model': 'RS6', 'price': '50000',
+                'currency': 'EUR', 'fuel': 'petrol', 'accident': 'False', 'contact_name': 'Maria Schmidt',
+                'contact_phone': '+49 151 7777777', 'country': 'DE', **extra}
+
+    def link_in(self, message):
+        return re.search(r'https?://\S+/users/login/link/\S+/', message.body).group(0).split('testserver', 1)[-1]
+
+    def test_sell_form_is_open_without_an_account(self):
+        page = self.client.get(reverse('cars:add'))
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'name="email"')
+        self.assertContains(page, '€10.00')            # the price is shown at the bottom
+        self.assertRedirects(self.client.get('/en/cabinet/add/'), reverse('cars:add'), fetch_redirect_response=False)
+
+    def test_new_email_gets_an_account_and_goes_to_payment(self):
+        response = self.client.post(reverse('cars:add'), self.data(email='Maria@Example.com'))
+        self.assertRedirects(response, '/pay/', fetch_redirect_response=False)
+        user = CustomUser.objects.get(email='maria@example.com')
+        self.assertEqual((user.first_name, user.last_name, user.phone, str(user.country)),
+                         ('Maria', 'Schmidt', '+49 151 7777777', 'DE'))
+        self.assertFalse(user.has_usable_password())
+        self.assertFalse(user.email_verified)
+        car = Car.objects.get(model='RS6')
+        self.assertEqual((car.owner, car.moderation), (user, Car.Moderation.AWAITING_PAYMENT))
+        self.assertEqual(int(self.client.session['_auth_user_id']), user.pk)   # signed in right away
+        self.assertIn('One last step', mail.outbox[0].subject)
+        # The emailed link opens the cabinet in a new browser, once.
+        link = self.link_in(mail.outbox[0])
+        other = Client()
+        self.assertContains(other.get(link), 'Sign in')                      # a button, not an instant sign-in
+        self.assertRedirects(other.post(link), reverse('cars:my_cars'), fetch_redirect_response=False)
+        user.refresh_from_db()
+        self.assertTrue(user.email_verified)
+        self.assertEqual(Client().post(link).status_code, 400)               # used up
+        # Whoever typed the address is signed out once its owner confirms it.
+        self.assertNotIn('_auth_user_id', self.client.get(reverse('cars:my_cars')).wsgi_request.session)
+
+    def test_existing_email_gets_a_draft_and_a_link_not_a_session(self):
+        owner = make_user('maria@example.com')
+        response = self.client.post(reverse('cars:add'), self.data(email='maria@example.com'))
+        self.assertRedirects(response, reverse('cars:draft_saved'))
+        self.assertNotIn('_auth_user_id', self.client.session)
+        car = Car.objects.get(model='RS6')
+        self.assertEqual((car.owner, car.moderation), (owner, Car.Moderation.AWAITING_PAYMENT))
+        self.start.assert_not_called()
+        self.assertEqual(mail.outbox[0].to, ['maria@example.com'])
+        self.assertEqual(CustomUser.objects.count(), 1)
+
+    def test_unpaid_draft_opens_again_and_old_ones_are_deleted(self):
+        from cars import selling
+        user = make_user()
+        self.client.force_login(user)
+        self.client.post(reverse('cars:add'), self.data())
+        page = self.client.get(reverse('cars:add'))
+        self.assertContains(page, 'value="RS6"')
+        self.assertContains(page, 'Start over')
+        self.client.post(reverse('cars:add'), self.data(model='RS6 Avant'))    # the same draft, not a second car
+        self.assertEqual(list(Car.objects.values_list('model', flat=True)), ['RS6 Avant'])
+        Car.objects.update(created_at=timezone.now() - timedelta(days=31))
+        self.assertEqual(selling.delete_old_drafts(), 1)
+        self.assertFalse(Car.objects.exists())
+
+    def test_payment_email_has_a_cabinet_link(self):
+        user = make_user()
+        self.client.force_login(user)
+        self.client.post(reverse('cars:add'), self.data())
+        car = Car.objects.get()
+        Payment.objects.create(car=car, user=user, amount=Decimal('10.00'), provider='stripe', reference='cs_1')
+        with self.captureOnCommitCallbacks(execute=True):
+            payments.fulfill('cs_1', paid=True)
+        paid = [m for m in mail.outbox if 'Payment received' in m.subject]
+        self.assertEqual(len(paid), 1)
+        self.assertIn('/users/login/link/', paid[0].body)
+
+    @override_settings(LISTING_PAYMENT_REQUIRED=False)
+    def test_free_listing_for_an_existing_account_waits_for_its_owner(self):
+        owner = make_user('maria@example.com')
+        self.client.post(reverse('cars:add'), self.data(email='maria@example.com'))
+        car = Car.objects.get()
+        self.assertEqual(car.moderation, Car.Moderation.AWAITING_PAYMENT)   # not published by a stranger
+        self.client.force_login(owner)
+        self.client.post(reverse('cars:activate', args=[car.pk]))
+        car.refresh_from_db()
+        self.assertTrue(car.is_pending)
+
+
+class LoginLinkTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        self.client.cookies.load(LANG)
+        self.user = make_user()
+
+    def test_link_from_the_login_page_works_once(self):
+        response = self.client.post(reverse('users:send_login_link'), {'username': 'Seller@example.com'})
+        self.assertRedirects(response, reverse('users:login_link_sent'))
+        link = re.search(r'https?://\S+/users/login/link/\S+/', mail.outbox[0].body).group(0).split('testserver', 1)[-1]
+        self.assertRedirects(self.client.post(link), reverse('cars:my_cars'), fetch_redirect_response=False)
+        self.assertEqual(Client().post(link).status_code, 400)
+
+    def test_unknown_email_gets_the_same_answer(self):
+        response = self.client.post(reverse('users:send_login_link'), {'username': 'nobody@example.com'})
+        self.assertRedirects(response, reverse('users:login_link_sent'))
+        self.assertEqual(mail.outbox, [])
+
+    def test_short_link_expires(self):
+        from users import login_links
+        link = login_links.link(None, self.user)
+        token = link.rstrip('/').rsplit('/', 1)[-1]
+        with mock.patch('django.core.signing.time.time', return_value=time.time() + 16 * 60):
+            self.assertIsNone(login_links.user_from(token))
+        self.assertIsNotNone(login_links.user_from(token))
+
+    def test_account_from_a_car_sets_a_password_only_after_confirming(self):
+        user = CustomUser.objects.create_user('new@example.com', 'N', 'U', None, email_verified=False)
+        self.client.force_login(user)
+        page = self.client.get(reverse('users:password'))
+        self.assertNotContains(page, 'new_password1')
+        self.assertEqual(mail.outbox[0].to, ['new@example.com'])

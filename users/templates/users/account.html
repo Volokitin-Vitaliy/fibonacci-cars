@@ -17,4 +17,11 @@
     {% include "includes/country_picker.html" with field=form.country options=form.country_options %}
     <button type="submit" class="btn btn-primary">{% trans 'Save' %}</button>
 </form>
+<div class="mt-12 pt-8 border-t border-white/10 max-w-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+        <div class="font-semibold">{% trans 'Password' %}</div>
+        <p class="text-sm text-neutral-400 mt-1">{% if user.has_usable_password %}{% trans 'You sign in with your password or a link sent to your email.' %}{% else %}{% trans 'You sign in with a link sent to your email. Set a password if you also want to sign in with it.' %}{% endif %}</p>
+    </div>
+    <a href="{% url 'users:password' %}" class="btn btn-outline shrink-0">{% if user.has_usable_password %}{% trans 'Change password' %}{% else %}{% trans 'Set a password' %}{% endif %}</a>
+</div>
 {% endblock %}

@@ -62,7 +62,7 @@
                 {% if car.is_listing_active %}
                 <form method="post" action="{% url 'cars:deactivate' car.pk %}" class="col-span-2 sm:col-span-1">{% csrf_token %}<button class="btn btn-outline !py-2 !px-4 w-full">{% trans 'Deactivate' %}</button></form>
                 {% elif car.moderation == 'awaiting_payment' %}
-                <form method="post" action="{% url 'cars:activate' car.pk %}" class="col-span-2 sm:col-span-1">{% csrf_token %}<button class="btn btn-primary !py-2 !px-4 w-full">{% blocktrans %}Pay €{{ listing_price }}{% endblocktrans %}</button></form>
+                <form method="post" action="{% url 'cars:activate' car.pk %}" class="col-span-2 sm:col-span-1">{% csrf_token %}<button class="btn btn-primary !py-2 !px-4 w-full">{% if payment_required %}{% blocktrans %}Pay €{{ listing_price }}{% endblocktrans %}{% else %}{% trans 'Publish' %}{% endif %}</button></form>
                 {% elif car.is_approved %}
                 <form method="post" action="{% url 'cars:activate' car.pk %}" class="col-span-2 sm:col-span-1">{% csrf_token %}<button class="btn btn-primary !py-2 !px-4 w-full">{% if payment_required %}{% blocktrans %}Activate for €{{ listing_price }}{% endblocktrans %}{% else %}{% blocktrans %}Activate for {{ duration }} days{% endblocktrans %}{% endif %}</button></form>
                 {% endif %}

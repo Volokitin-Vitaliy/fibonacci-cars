@@ -1,4 +1,5 @@
 from django.urls import path
+from django.views.generic import RedirectView
 
 from . import views
 
@@ -18,7 +19,9 @@ urlpatterns = [
     path('favorites/', views.favorites_page, name='favorites'),
     path('partnership/', views.partnership_page, name='partnership'),
     path('projects/obsidian/', views.obsidian_page, name='obsidian'),  # linked from the footer only, not in sitemap
-    path('cabinet/add/', views.car_create, name='add'),
+    path('sell/', views.car_create, name='add'),
+    path('sell/saved/', views.draft_saved, name='draft_saved'),
+    path('cabinet/add/', RedirectView.as_view(pattern_name='cars:add', query_string=True)),
     path('cabinet/<int:pk>/edit/', views.car_edit, name='edit'),
     path('cabinet/<int:pk>/delete/', views.car_delete, name='delete'),
     path('cabinet/<int:pk>/activate/', views.car_activate, name='activate'),

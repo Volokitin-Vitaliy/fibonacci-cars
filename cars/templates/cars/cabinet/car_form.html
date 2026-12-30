@@ -1,8 +1,12 @@
-{% extends "cars/cabinet/base.html" %}
+{% extends guest_form|yesno:"cars/sell_base.html,cars/cabinet/base.html" %}
 {% load i18n %}
 {% block title %}{% if car %}{% trans 'Edit listing' %}{% else %}{% trans 'Add a vehicle' %}{% endif %}{% endblock %}
 {% block cabinet %}
-<h2 class="text-xl font-semibold mb-2">{% if car %}{% trans 'Edit listing' %}{% else %}{% trans 'Add a vehicle' %}{% endif %}</h2>
+{% if not guest_form %}<h2 class="text-xl font-semibold mb-2">{% if car %}{% trans 'Edit listing' %}{% else %}{% trans 'Add a vehicle' %}{% endif %}</h2>{% endif %}
+{% if draft %}<div class="mb-8 max-w-3xl rounded-2xl border border-blue-500/30 bg-blue-500/[.07] px-4 py-3 text-sm text-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <span>{% blocktrans with days=draft_days %}This is your unfinished listing: everything you entered is saved. Drafts are kept for {{ days }} days.{% endblocktrans %}</span>
+    <form method="post" action="{% url 'cars:delete' draft.pk %}" class="shrink-0" data-confirm="{% trans 'Delete the draft and start over?' %}">{% csrf_token %}<button class="text-neutral-400 underline underline-offset-4 hover:text-white">{% trans 'Start over' %}</button></form>
+</div>{% endif %}
 {% if not car and payment_required %}<p class="text-sm text-neutral-400 mb-8">{% blocktrans with price=listing_price days=duration %}Publishing a listing costs €{{ price }} for {{ days }} days. After saving you will be taken to the payment page; after payment the listing goes to review.{% endblocktrans %}</p>
 {% elif not car %}<p class="text-sm text-neutral-400 mb-8">{% if moderation %}{% blocktrans with days=duration %}After a moderator approves your listing, it will be published for {{ days }} days.{% endblocktrans %}{% else %}{% blocktrans with days=duration %}Your listing will be published right away for {{ days }} days.{% endblocktrans %}{% endif %}</p>
 {% elif car.is_rejected %}<div class="moderator-note mb-8 max-w-3xl">
@@ -12,7 +16,7 @@
 </div>
 {% elif car.is_approved %}<p class="text-sm text-neutral-400 mb-8">{% trans 'After saving, the listing is sent for review again and is hidden until it is approved.' %}</p>{% endif %}
 
-<form method="post" enctype="multipart/form-data" class="space-y-10 max-w-3xl">
+<form method="post" enctype="multipart/form-data" class="space-y-10 max-w-3xl" {% if not car %}data-autosave="sell-draft"{% endif %}>
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="border border-red-900 text-red-300 px-4 py-3 text-sm">{{ form.non_field_errors }}</div>{% endif %}
 
@@ -110,12 +114,29 @@
             {% include "includes/field.html" with field=form.contact_whatsapp %}
             {% include "includes/field.html" with field=form.contact_telegram %}
         </div>
+        {% if guest_form %}
+        <div class="rounded-2xl border border-white/10 bg-white/[.03] p-4 sm:p-5 space-y-3">
+            {% include "includes/field.html" with field=guest_form.email %}
+            <p class="text-xs text-neutral-500 leading-relaxed">{% trans 'No sign-up needed: we create your cabinet from these details and email you a link to it. Already have an account?' %} <a href="{% url 'users:login' %}?next={{ request.path|urlencode }}" class="text-neutral-300 underline underline-offset-4 hover:text-white">{% trans 'Log in' %}</a></p>
+        </div>
+        {% endif %}
     </fieldset>
 
     {% if not car %}{% include "includes/captcha.html" %}{% endif %}
+    {% if car %}
     <div class="flex flex-col sm:flex-row gap-3">
-        <button type="submit" class="btn btn-primary">{% if car %}{% trans 'Save changes' %}{% elif payment_required %}{% blocktrans with price=listing_price %}Continue to payment · €{{ price }}{% endblocktrans %}{% else %}{% trans 'Publish listing' %}{% endif %}</button>
+        <button type="submit" class="btn btn-primary">{% trans 'Save changes' %}</button>
         <a href="{% url 'cars:my_cars' %}" class="btn btn-outline">{% trans 'Cancel' %}</a>
     </div>
+    {% else %}
+    {# Stays at the bottom of the screen while the form is filled in: the price is always in view #}
+    <div class="sell-bar">
+        <div class="min-w-0 whitespace-nowrap">
+            <div class="text-lg sm:text-xl font-bold leading-tight">{% if payment_required %}€{{ listing_price }}{% else %}{% trans 'Free' %}{% endif %}</div>
+            <div class="text-xs text-neutral-500">{% blocktrans with days=duration %}for {{ days }} days{% endblocktrans %}</div>
+        </div>
+        <button type="submit" class="btn btn-primary shrink-0 !px-4 sm:!px-8 !text-[0.72rem] sm:!text-sm">{% if payment_required %}<span class="min-[380px]:hidden">{% trans 'Pay now' %}</span><span class="hidden min-[380px]:inline">{% trans 'Publish and pay' %}</span>{% else %}{% trans 'Publish listing' %}{% endif %}</button>
+    </div>
+    {% endif %}
 </form>
 {% endblock %}

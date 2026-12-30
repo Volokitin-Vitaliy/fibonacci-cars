@@ -1,0 +1,9 @@
+{% load i18n %}{% blocktrans with name=user.first_name %}Hello {{ name }},{% endblocktrans %}
+
+{% blocktrans with car=car amount=amount %}We have received €{{ amount }} for the listing "{{ car }}".{% endblocktrans %}
+{% if active %}{% blocktrans with date=car.active_until|date:"d.m.Y" %}It is visible on the site until {{ date }}.{% endblocktrans %}{% else %}{% trans 'It is now being reviewed; the paid month starts when it is approved. We will email you then.' %}{% endif %}
+
+{% trans 'Open your cabinet (the link signs you in, it works once):' %}
+{{ link }}
+
+FIBONACCI

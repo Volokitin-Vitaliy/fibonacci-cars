@@ -298,3 +298,41 @@ document.addEventListener('click', function (e) {
     else target.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'});
     if (history.replaceState) history.replaceState(null, '', '#' + id);
 });
+
+/* "Sell" form: what is typed is kept in this browser until the form is sent, so closing
+   the page or a lost connection loses nothing. Photos and the captcha are not kept. */
+(function () {
+    var form = document.querySelector('form[data-autosave]');
+    if (!form || !window.localStorage) return;
+    var key = form.dataset.autosave, saved = {};
+    var skip = /^(csrfmiddlewaretoken|photos|remove_photo|cf-turnstile-response|g-recaptcha-response)$/;
+    try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { saved = {}; }
+    var serverFilled = form.querySelector('.text-red-400, .errorlist');   // a returned form keeps its own values
+    if (!serverFilled) {
+        Array.prototype.forEach.call(form.elements, function (el) {
+            if (!el.name || skip.test(el.name) || !(el.name in saved)) return;
+            var v = saved[el.name];
+            if (el.type === 'radio' || el.type === 'checkbox') {
+                var on = el.value === v;
+                if (el.checked !== on && on) { el.checked = true; el.dispatchEvent(new Event('change', {bubbles: true})); }
+            } else if (!el.value && v) {
+                el.value = v;
+                el.dispatchEvent(new Event('input', {bubbles: true}));
+                el.dispatchEvent(new Event('change', {bubbles: true}));
+            }
+        });
+    }
+    var timer;
+    function store() {
+        var data = {};
+        Array.prototype.forEach.call(form.elements, function (el) {
+            if (!el.name || skip.test(el.name) || el.type === 'file') return;
+            if ((el.type === 'radio' || el.type === 'checkbox') && !el.checked) return;
+            if (el.value) data[el.name] = el.value;
+        });
+        try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+    }
+    form.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(store, 400); });
+    form.addEventListener('change', store);
+    form.addEventListener('submit', function () { try { localStorage.removeItem(key); } catch (e) {} });
+})();

@@ -11,13 +11,12 @@ msgstr ""
 "POT-Creation-Date: 2026-12-07 18:36+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language: ru\n"
 "Language-Team: ru <LL@li.org>\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || "
-"n%100>=20) ? 1 : 2);\n"
+"Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "Generated-By: Babel 2.16.0\n"
 
 msgid "Cabinet"
@@ -50,8 +49,12 @@ msgstr "Объявление не прошло модерацию."
 msgid "Fix it and press Save: the listing goes back to review."
 msgstr "Исправьте и нажмите «Сохранить» — объявление снова уйдёт на проверку."
 
-msgid "After saving, the listing is sent for review again and is hidden until it is approved."
-msgstr "После сохранения объявление снова уйдёт на модерацию и будет скрыто до одобрения."
+msgid ""
+"After saving, the listing is sent for review again and is hidden until it is"
+" approved."
+msgstr ""
+"После сохранения объявление снова уйдёт на модерацию и будет скрыто до "
+"одобрения."
 
 msgid "Vehicle"
 msgstr "Автомобиль"
@@ -97,15 +100,18 @@ msgstr "Отмена"
 
 #, python-format
 msgid ""
-"Publishing a listing costs €%(price)s for %(days)s days. After saving you will be taken to the "
-"payment page; after payment the listing goes to review."
+"Publishing a listing costs €%(price)s for %(days)s days. After saving you "
+"will be taken to the payment page; after payment the listing goes to review."
 msgstr ""
-"Размещение объявления стоит €%(price)s на %(days)s дней. После сохранения откроется страница "
-"оплаты, после оплаты объявление уйдёт на модерацию."
+"Размещение объявления стоит €%(price)s на %(days)s дней. После сохранения "
+"откроется страница оплаты, после оплаты объявление уйдёт на модерацию."
 
 #, python-format
-msgid "After a moderator approves your listing, it will be published for %(days)s days."
-msgstr "После одобрения модератором объявление будет опубликовано на %(days)s дней."
+msgid ""
+"After a moderator approves your listing, it will be published for %(days)s "
+"days."
+msgstr ""
+"После одобрения модератором объявление будет опубликовано на %(days)s дней."
 
 #, python-format
 msgid "Your listing will be published right away for %(days)s days."
@@ -115,8 +121,11 @@ msgstr "Объявление будет опубликовано сразу на
 msgid "Continue to payment · €%(price)s"
 msgstr "Перейти к оплате · €%(price)s"
 
-msgid "You have not saved any vehicles yet. Tap ♡ on a vehicle to save it here."
-msgstr "Вы пока ничего не добавили в избранное. Нажмите ♡ на автомобиле, чтобы сохранить его здесь."
+msgid ""
+"You have not saved any vehicles yet. Tap ♡ on a vehicle to save it here."
+msgstr ""
+"Вы пока ничего не добавили в избранное. Нажмите ♡ на автомобиле, чтобы "
+"сохранить его здесь."
 
 msgid "Browse vehicles"
 msgstr "Смотреть автомобили"
@@ -142,8 +151,12 @@ msgstr "Активно"
 msgid "Inactive"
 msgstr "Неактивно"
 
-msgid "The listing is being reviewed by a moderator. We will email you once it is approved."
-msgstr "Объявление проверяет модератор. Мы напишем вам на почту, когда оно будет одобрено."
+msgid ""
+"The listing is being reviewed by a moderator. We will email you once it is "
+"approved."
+msgstr ""
+"Объявление проверяет модератор. Мы напишем вам на почту, когда оно будет "
+"одобрено."
 
 msgid "Fix and send for review"
 msgstr "Исправить и отправить на проверку"
@@ -168,27 +181,28 @@ msgstr "Добавить первый автомобиль"
 
 #, python-format
 msgid ""
-"Each listing is published for %(duration)s days. When the period ends, the listing is deactivated"
-" and hidden until you activate it again."
+"Each listing is published for %(duration)s days. When the period ends, the "
+"listing is deactivated and hidden until you activate it again."
 msgstr ""
-"Каждое объявление публикуется на %(duration)s дней. Когда срок заканчивается, объявление "
-"деактивируется и скрывается, пока вы снова его не активируете."
+"Каждое объявление публикуется на %(duration)s дней. Когда срок "
+"заканчивается, объявление деактивируется и скрывается, пока вы снова его не "
+"активируете."
 
 #, python-format
 msgid ""
-"A listing costs €%(listing_price)s for %(duration)s days; it is paid when you submit it and when "
-"you reactivate it."
+"A listing costs €%(listing_price)s for %(duration)s days; it is paid when "
+"you submit it and when you reactivate it."
 msgstr ""
-"Объявление стоит €%(listing_price)s на %(duration)s дней: оплата при подаче и при повторной "
-"активации."
+"Объявление стоит €%(listing_price)s на %(duration)s дней: оплата при подаче "
+"и при повторной активации."
 
 #, python-format
 msgid ""
-"Pay €%(listing_price)s to send the listing for review. The paid %(duration)s days start when it "
-"is approved."
+"Pay €%(listing_price)s to send the listing for review. The paid %(duration)s"
+" days start when it is approved."
 msgstr ""
-"Оплатите €%(listing_price)s, чтобы отправить объявление на модерацию. Оплаченные %(duration)s "
-"дней начнутся после одобрения."
+"Оплатите €%(listing_price)s, чтобы отправить объявление на модерацию. "
+"Оплаченные %(duration)s дней начнутся после одобрения."
 
 #, python-format
 msgid "Active until %(date)s (%(days)s day left)"
@@ -226,7 +240,8 @@ msgstr "л.с."
 msgid "Vehicles"
 msgstr "Автомобили"
 
-msgid "This listing is waiting for moderator approval and is only visible to you."
+msgid ""
+"This listing is waiting for moderator approval and is only visible to you."
 msgstr "Объявление ждёт проверки модератором и видно только вам."
 
 msgid "Reason:"
@@ -386,8 +401,12 @@ msgstr "Объявление «%(car)s» одобрено"
 msgid "Your listing expires soon"
 msgstr "Срок объявления скоро закончится"
 
-msgid "After that it will be hidden from the site until you activate it again in your cabinet:"
-msgstr "После этого оно будет скрыто с сайта, пока вы снова не активируете его в кабинете:"
+msgid ""
+"After that it will be hidden from the site until you activate it again in "
+"your cabinet:"
+msgstr ""
+"После этого оно будет скрыто с сайта, пока вы снова не активируете его в "
+"кабинете:"
 
 #, python-format
 msgid "Your listing \"%(car)s\" on FIBONACCI will be deactivated on %(date)s."
@@ -414,10 +433,12 @@ msgstr "К сожалению, ваше объявление «%(car)s» не п
 msgid "Your listing \"%(car)s\" was not approved"
 msgstr "Объявление «%(car)s» не прошло модерацию"
 
-msgid "Your favorites are saved in this browser for 30 days. Log in to keep them on all your devices."
+msgid ""
+"Your favorites are saved in this browser for 30 days. Log in to keep them on"
+" all your devices."
 msgstr ""
-"Избранное сохраняется в этом браузере на 30 дней. Войдите, чтобы оно было доступно на всех ваших "
-"устройствах."
+"Избранное сохраняется в этом браузере на 30 дней. Войдите, чтобы оно было "
+"доступно на всех ваших устройствах."
 
 msgid "Log in"
 msgstr "Войти"
@@ -486,13 +507,17 @@ msgid "Publish your car, we review it and show it to buyers."
 msgstr "Разместите автомобиль — мы проверим и покажем его покупателям."
 
 msgid "people follow FIBONACCI — cars, deliveries and reviews every day."
-msgstr "человек следят за FIBONACCI — автомобили, доставки и обзоры каждый день."
+msgstr ""
+"человек следят за FIBONACCI — автомобили, доставки и обзоры каждый день."
 
 msgid "Sell your car to buyers worldwide"
 msgstr "Продайте автомобиль покупателям по всему миру"
 
-msgid "Add photos, a price and your contacts — the listing goes live after a quick review."
-msgstr "Добавьте фото, цену и контакты — объявление появится после быстрой проверки."
+msgid ""
+"Add photos, a price and your contacts — the listing goes live after a quick "
+"review."
+msgstr ""
+"Добавьте фото, цену и контакты — объявление появится после быстрой проверки."
 
 msgid "Search by make, model or year"
 msgstr "Поиск по марке, модели или году"
@@ -569,7 +594,9 @@ msgid "This page has moved or the car was sold"
 msgstr "Страница переехала или автомобиль уже продан"
 
 msgid "Try the search or browse the collection: new cars arrive every day."
-msgstr "Воспользуйтесь поиском или загляните в каталог: новые автомобили появляются каждый день."
+msgstr ""
+"Воспользуйтесь поиском или загляните в каталог: новые автомобили появляются "
+"каждый день."
 
 msgid "All Vehicles"
 msgstr "Все автомобили"
@@ -657,11 +684,11 @@ msgstr "Просмотры автомобилей"
 
 #, python-format
 msgid ""
-"Bots and scripts posing as browsers in this period: %(v)s visitors, %(p)s page views. They are "
-"not counted above (filter “Traffic” shows them)."
+"Bots and scripts posing as browsers in this period: %(v)s visitors, %(p)s "
+"page views. They are not counted above (filter “Traffic” shows them)."
 msgstr ""
-"Боты и скрипты, притворяющиеся браузером, за этот период: %(v)s посетителей, %(p)s просмотров. "
-"Выше они не учитываются (показать — фильтр «Трафик»)."
+"Боты и скрипты, притворяющиеся браузером, за этот период: %(v)s посетителей,"
+" %(p)s просмотров. Выше они не учитываются (показать — фильтр «Трафик»)."
 
 #, python-format
 msgid "Show all %(n)s"
@@ -672,13 +699,15 @@ msgid "By month, %(y)s"
 msgstr "По месяцам, %(y)s"
 
 msgid ""
-"Visitors are counted without cookies: one person = one device and network. Only real browsers are"
-" counted (the page's script reported back); your own visits as staff are not counted. Countries: "
-"IP database by DB-IP (db-ip.com)."
+"Visitors are counted without cookies: one person = one device and network. "
+"Only real browsers are counted (the page's script reported back); your own "
+"visits as staff are not counted. Countries: IP database by DB-IP (db-"
+"ip.com)."
 msgstr ""
-"Посетители считаются без cookie: один человек = одно устройство и сеть. Учитываются только "
-"настоящие браузеры (код страницы отозвался); ваши собственные визиты (сотрудники) не учитываются."
-" Страны: база IP-адресов DB-IP (db-ip.com)."
+"Посетители считаются без cookie: один человек = одно устройство и сеть. "
+"Учитываются только настоящие браузеры (код страницы отозвался); ваши "
+"собственные визиты (сотрудники) не учитываются. Страны: база IP-адресов DB-"
+"IP (db-ip.com)."
 
 msgid "Dashboard"
 msgstr "Обзор"
@@ -731,8 +760,12 @@ msgstr "Импорт ещё не запускался."
 msgid "New users"
 msgstr "Новые пользователи"
 
-msgid "Exclusive cars for sale: customized, armoured, oldtimer and electric vehicles."
-msgstr "Эксклюзивные автомобили на продажу: тюнинг, бронированные, олдтаймеры и электромобили."
+msgid ""
+"Exclusive cars for sale: customized, armoured, oldtimer and electric "
+"vehicles."
+msgstr ""
+"Эксклюзивные автомобили на продажу: тюнинг, бронированные, олдтаймеры и "
+"электромобили."
 
 msgid "Categories"
 msgstr "Категории"
@@ -818,12 +851,17 @@ msgstr "Подтвердите новую почту"
 msgid "Confirm email"
 msgstr "Подтвердить почту"
 
-msgid "If you did not ask for this, just ignore this email: your address stays the same."
-msgstr "Если вы этого не запрашивали, просто проигнорируйте письмо: адрес останется прежним."
+msgid ""
+"If you did not ask for this, just ignore this email: your address stays the "
+"same."
+msgstr ""
+"Если вы этого не запрашивали, просто проигнорируйте письмо: адрес останется "
+"прежним."
 
 #, python-format
 msgid "To use %(new_email)s for your FIBONACCI account, open this link:"
-msgstr "Чтобы использовать %(new_email)s для аккаунта FIBONACCI, откройте ссылку:"
+msgstr ""
+"Чтобы использовать %(new_email)s для аккаунта FIBONACCI, откройте ссылку:"
 
 msgid "Confirm your new email for FIBONACCI"
 msgstr "Подтвердите новую почту для FIBONACCI"
@@ -835,27 +873,28 @@ msgid "New password"
 msgstr "Новый пароль"
 
 msgid ""
-"Someone (hopefully you) asked to reset the password of your FIBONACCI account. Press the button "
-"to set a new one:"
+"Someone (hopefully you) asked to reset the password of your FIBONACCI "
+"account. Press the button to set a new one:"
 msgstr ""
-"Кто-то (надеемся, вы) запросил сброс пароля аккаунта FIBONACCI. Нажмите кнопку, чтобы задать "
-"новый:"
+"Кто-то (надеемся, вы) запросил сброс пароля аккаунта FIBONACCI. Нажмите "
+"кнопку, чтобы задать новый:"
 
 msgid "Set a new password"
 msgstr "Задать новый пароль"
 
 msgid ""
-"The link works for 2 hours and only once. If you did not ask for it, just ignore this email: your"
-" password stays the same."
+"The link works for 2 hours and only once. If you did not ask for it, just "
+"ignore this email: your password stays the same."
 msgstr ""
-"Ссылка действует 2 часа и только один раз. Если вы не запрашивали сброс, просто проигнорируйте "
-"это письмо — пароль останется прежним."
+"Ссылка действует 2 часа и только один раз. Если вы не запрашивали сброс, "
+"просто проигнорируйте это письмо — пароль останется прежним."
 
 msgid "Reset your FIBONACCI password"
 msgstr "Сброс пароля FIBONACCI"
 
 msgid "Please confirm your email address to activate your FIBONACCI account:"
-msgstr "Подтвердите адрес электронной почты, чтобы активировать аккаунт FIBONACCI:"
+msgstr ""
+"Подтвердите адрес электронной почты, чтобы активировать аккаунт FIBONACCI:"
 
 msgid "Confirm your email"
 msgstr "Подтвердите почту"
@@ -870,11 +909,11 @@ msgid "Too many attempts"
 msgstr "Слишком много попыток"
 
 msgid ""
-"For your security, logging in to this account is paused for 15 minutes after several wrong "
-"passwords. Please try again later."
+"For your security, logging in to this account is paused for 15 minutes after"
+" several wrong passwords. Please try again later."
 msgstr ""
-"Для вашей безопасности вход в этот аккаунт приостановлен на 15 минут после нескольких неверных "
-"паролей. Попробуйте позже."
+"Для вашей безопасности вход в этот аккаунт приостановлен на 15 минут после "
+"нескольких неверных паролей. Попробуйте позже."
 
 msgid "Manage your listings and favorites."
 msgstr "Управляйте объявлениями и избранным."
@@ -890,22 +929,26 @@ msgstr "Ещё нет аккаунта?"
 
 #, python-format
 msgid ""
-"Your email is not confirmed yet. We have just sent a new link to %(email)s — open it and you are "
-"in. Check the Spam folder too."
+"Your email is not confirmed yet. We have just sent a new link to %(email)s —"
+" open it and you are in. Check the Spam folder too."
 msgstr ""
-"Почта ещё не подтверждена. Мы только что отправили новую ссылку на %(email)s — откройте её, и вы "
-"войдёте. Проверьте и папку «Спам»."
+"Почта ещё не подтверждена. Мы только что отправили новую ссылку на %(email)s"
+" — откройте её, и вы войдёте. Проверьте и папку «Спам»."
 
 #, python-format
 msgid ""
-"Your email is not confirmed yet. Open the link we sent to %(email)s (check the Spam folder too). "
-"A new link can be sent once a minute."
+"Your email is not confirmed yet. Open the link we sent to %(email)s (check "
+"the Spam folder too). A new link can be sent once a minute."
 msgstr ""
-"Почта ещё не подтверждена. Откройте ссылку, которую мы отправили на %(email)s (проверьте и "
-"«Спам»). Новую ссылку можно получить раз в минуту."
+"Почта ещё не подтверждена. Откройте ссылку, которую мы отправили на "
+"%(email)s (проверьте и «Спам»). Новую ссылку можно получить раз в минуту."
 
-msgid "Enter the email you signed up with and we will send you a link to set a new password."
-msgstr "Введите email, с которым вы регистрировались, и мы пришлём ссылку для нового пароля."
+msgid ""
+"Enter the email you signed up with and we will send you a link to set a new "
+"password."
+msgstr ""
+"Введите email, с которым вы регистрировались, и мы пришлём ссылку для нового"
+" пароля."
 
 msgid "Send the link"
 msgstr "Отправить ссылку"
@@ -923,8 +966,11 @@ msgstr "Задайте новый пароль для <span class=\"text-white\"
 msgid "The link does not work"
 msgstr "Ссылка не работает"
 
-msgid "It has expired or was already used. Ask for a new one, it takes a minute."
-msgstr "Срок её действия истёк или она уже использована. Запросите новую — это займёт минуту."
+msgid ""
+"It has expired or was already used. Ask for a new one, it takes a minute."
+msgstr ""
+"Срок её действия истёк или она уже использована. Запросите новую — это "
+"займёт минуту."
 
 msgid "Get a new link"
 msgstr "Получить новую ссылку"
@@ -932,22 +978,30 @@ msgstr "Получить новую ссылку"
 msgid "Check your email"
 msgstr "Проверьте почту"
 
-msgid "If an account with this email exists, we have sent it a link to set a new password."
-msgstr "Если аккаунт с этим email существует, мы отправили на него ссылку для нового пароля."
+msgid ""
+"If an account with this email exists, we have sent it a link to set a new "
+"password."
+msgstr ""
+"Если аккаунт с этим email существует, мы отправили на него ссылку для нового"
+" пароля."
 
-msgid "The link works for 2 hours. No email? Check the spam folder or try again in a minute."
-msgstr "Ссылка действует 2 часа. Нет письма? Проверьте папку «Спам» или попробуйте снова через минуту."
+msgid ""
+"The link works for 2 hours. No email? Check the spam folder or try again in "
+"a minute."
+msgstr ""
+"Ссылка действует 2 часа. Нет письма? Проверьте папку «Спам» или попробуйте "
+"снова через минуту."
 
 msgid "Send again"
 msgstr "Отправить ещё раз"
 
 #, python-format
 msgid ""
-"If an account with <span class=\"text-white\">%(email)s</span> exists, we have sent it a link to "
-"set a new password."
+"If an account with <span class=\"text-white\">%(email)s</span> exists, we "
+"have sent it a link to set a new password."
 msgstr ""
-"Если аккаунт <span class=\"text-white\">%(email)s</span> существует, мы отправили на него ссылку "
-"для нового пароля."
+"Если аккаунт <span class=\"text-white\">%(email)s</span> существует, мы "
+"отправили на него ссылку для нового пароля."
 
 msgid "Sell your vehicle and save the ones you like."
 msgstr "Продавайте свой автомобиль и сохраняйте понравившиеся."
@@ -959,17 +1013,18 @@ msgid "Link is not valid"
 msgstr "Ссылка недействительна"
 
 msgid ""
-"The confirmation link has expired or was already used. Request a new one or log in if your "
-"account is already active."
+"The confirmation link has expired or was already used. Request a new one or "
+"log in if your account is already active."
 msgstr ""
-"Срок действия ссылки истёк, или она уже была использована. Запросите новую или войдите, если "
-"аккаунт уже активен."
+"Срок действия ссылки истёк, или она уже была использована. Запросите новую "
+"или войдите, если аккаунт уже активен."
 
 msgid "Send a new link"
 msgstr "Отправить новую ссылку"
 
 msgid "Open the link from the email we sent you to activate your account."
-msgstr "Откройте ссылку из письма, которое мы отправили, чтобы активировать аккаунт."
+msgstr ""
+"Откройте ссылку из письма, которое мы отправили, чтобы активировать аккаунт."
 
 msgid "No email? Check the spam folder or send it again."
 msgstr "Письма нет? Проверьте папку «Спам» или отправьте ещё раз."
@@ -982,11 +1037,11 @@ msgstr "Отправить ссылку ещё раз"
 
 #, python-format
 msgid ""
-"We have sent a link to <span class=\"text-white\">%(email)s</span>. Open it to activate your "
-"account."
+"We have sent a link to <span class=\"text-white\">%(email)s</span>. Open it "
+"to activate your account."
 msgstr ""
-"Мы отправили ссылку на <span class=\"text-white\">%(email)s</span>. Откройте её, чтобы "
-"активировать аккаунт."
+"Мы отправили ссылку на <span class=\"text-white\">%(email)s</span>. Откройте"
+" её, чтобы активировать аккаунт."
 
 msgid "Everything"
 msgstr "Все (люди, боты, старые)"
@@ -1155,11 +1210,11 @@ msgid "moderation"
 msgstr "модерация"
 
 msgid ""
-"Cars shown in the slideshow at the top of the home page (lower number first). Without any, the "
-"most expensive cars are shown."
+"Cars shown in the slideshow at the top of the home page (lower number "
+"first). Without any, the most expensive cars are shown."
 msgstr ""
-"Машины для слайдера вверху главной (меньшее число — раньше). Если ничего не отмечено, "
-"показываются самые дорогие."
+"Машины для слайдера вверху главной (меньшее число — раньше). Если ничего не "
+"отмечено, показываются самые дорогие."
 
 msgid "Moderation"
 msgstr "Модерация"
@@ -1214,10 +1269,12 @@ msgid "Reject selected listings"
 msgstr "Отклонить выбранные объявления"
 
 #, python-format
-msgid "Rejected: %(n)s. To give a reason, open the listing and fill in \"rejection reason\"."
+msgid ""
+"Rejected: %(n)s. To give a reason, open the listing and fill in \"rejection "
+"reason\"."
 msgstr ""
-"Отклонено: %(n)s. Чтобы указать причину, откройте объявление и заполните поле «причина "
-"отклонения»."
+"Отклонено: %(n)s. Чтобы указать причину, откройте объявление и заполните "
+"поле «причина отклонения»."
 
 msgid "Post"
 msgstr "Пост"
@@ -1469,11 +1526,11 @@ msgid "hidden from the catalog"
 msgstr "скрыто из каталога"
 
 msgid ""
-"Works as a normal listing and opens by its link, but is not shown in the catalog, on the home "
-"page, in search or to Google. For test listings."
+"Works as a normal listing and opens by its link, but is not shown in the "
+"catalog, on the home page, in search or to Google. For test listings."
 msgstr ""
-"Работает как обычное объявление и открывается по ссылке, но не показывается в каталоге, на "
-"главной, в поиске и в Google. Для тестовых объявлений."
+"Работает как обычное объявление и открывается по ссылке, но не показывается "
+"в каталоге, на главной, в поиске и в Google. Для тестовых объявлений."
 
 msgid "show on the home page"
 msgstr "показывать на главной"
@@ -1693,11 +1750,17 @@ msgid "Search: %(query)s"
 msgstr "Поиск: %(query)s"
 
 #, python-format
-msgid "Hello! I am interested in %(car)s%(year)s%(price)s on FIBONACCI: %(url)s"
-msgstr "Здравствуйте! Меня интересует %(car)s%(year)s%(price)s на FIBONACCI: %(url)s"
+msgid ""
+"Hello! I am interested in %(car)s%(year)s%(price)s on FIBONACCI: %(url)s"
+msgstr ""
+"Здравствуйте! Меня интересует %(car)s%(year)s%(price)s на FIBONACCI: %(url)s"
 
-msgid "Thank you! Your listing has been sent for review. We will email you once it is approved."
-msgstr "Спасибо! Объявление отправлено на модерацию. Мы напишем вам на почту, когда оно будет одобрено."
+msgid ""
+"Thank you! Your listing has been sent for review. We will email you once it "
+"is approved."
+msgstr ""
+"Спасибо! Объявление отправлено на модерацию. Мы напишем вам на почту, когда "
+"оно будет одобрено."
 
 #, python-format
 msgid "Your listing is published for %(days)s days."
@@ -1739,15 +1802,21 @@ msgid "Payment received. Your listing is active for %(days)s days."
 msgstr "Оплата получена. Объявление активно на %(days)s дней."
 
 msgid ""
-"Payment received. Your listing has been sent for review; the paid month starts when it is "
-"approved."
-msgstr "Оплата получена. Объявление отправлено на модерацию, оплаченный месяц начнётся после одобрения."
+"Payment received. Your listing has been sent for review; the paid month "
+"starts when it is approved."
+msgstr ""
+"Оплата получена. Объявление отправлено на модерацию, оплаченный месяц "
+"начнётся после одобрения."
 
 msgid "The payment was not completed. You can try again from your cabinet."
 msgstr "Оплата не прошла. Вы можете попробовать снова в кабинете."
 
-msgid "We are waiting for the payment confirmation. Your listing will be activated in a moment."
-msgstr "Ждём подтверждения оплаты. Объявление будет активировано через несколько секунд."
+msgid ""
+"We are waiting for the payment confirmation. Your listing will be activated "
+"in a moment."
+msgstr ""
+"Ждём подтверждения оплаты. Объявление будет активировано через несколько "
+"секунд."
 
 msgid "English"
 msgstr "Английский"
@@ -1814,7 +1883,9 @@ msgstr "Этот email уже используется."
 
 #, python-format
 msgid "Please confirm your email first: open the link we sent to %(email)s."
-msgstr "Сначала подтвердите почту: откройте ссылку, которую мы отправили на %(email)s."
+msgstr ""
+"Сначала подтвердите почту: откройте ссылку, которую мы отправили на "
+"%(email)s."
 
 msgid "email"
 msgstr "email"
@@ -1837,7 +1908,8 @@ msgstr "язык"
 msgid "email verified"
 msgstr "почта подтверждена"
 
-msgid "If this address is waiting for confirmation, we have sent the link again."
+msgid ""
+"If this address is waiting for confirmation, we have sent the link again."
 msgstr "Если этот адрес ожидает подтверждения, мы отправили ссылку ещё раз."
 
 #, python-format
@@ -1856,10 +1928,12 @@ msgid "Your email has been changed to %(email)s."
 msgstr "Почта изменена на %(email)s."
 
 #, python-format
-msgid "To change your email, open the link we sent to %(email)s. Until then your current address stays."
+msgid ""
+"To change your email, open the link we sent to %(email)s. Until then your "
+"current address stays."
 msgstr ""
-"Чтобы сменить почту, откройте ссылку, которую мы отправили на %(email)s. До этого остаётся "
-"текущий адрес."
+"Чтобы сменить почту, откройте ссылку, которую мы отправили на %(email)s. До "
+"этого остаётся текущий адрес."
 
 msgid "Your details have been saved."
 msgstr "Данные сохранены."
@@ -1867,3 +1941,239 @@ msgstr "Данные сохранены."
 msgid "Your new password is saved. You are logged in."
 msgstr "Новый пароль сохранён. Вы вошли в аккаунт."
 
+msgid "Your email"
+msgstr "Ваш email"
+
+msgid "Your cabinet and the payment receipt are sent here."
+msgstr "Сюда придут ссылка на ваш кабинет и чек об оплате."
+
+msgid "Delete the draft and start over?"
+msgstr "Удалить черновик и начать заново?"
+
+msgid "Start over"
+msgstr "Начать заново"
+
+msgid ""
+"No sign-up needed: we create your cabinet from these details and email you a"
+" link to it. Already have an account?"
+msgstr ""
+"Регистрироваться не нужно: мы создадим кабинет из этих данных и пришлём "
+"ссылку на него на email. Уже есть аккаунт?"
+
+msgid "Free"
+msgstr "Бесплатно"
+
+msgid "Publish and pay"
+msgstr "Опубликовать и оплатить"
+
+#, python-format
+msgid ""
+"This is your unfinished listing: everything you entered is saved. Drafts are"
+" kept for %(days)s days."
+msgstr ""
+"Это ваше незавершённое объявление: всё, что вы ввели, сохранено. Черновик "
+"хранится %(days)s дней."
+
+msgid "Publish"
+msgstr "Опубликовать"
+
+msgid "One last step: activate your listing on FIBONACCI"
+msgstr "Остался последний шаг: активируйте объявление на FIBONACCI"
+
+msgid "Your FIBONACCI cabinet is ready"
+msgstr "Ваш кабинет на FIBONACCI готов"
+
+msgid "One last step"
+msgstr "Остался последний шаг"
+
+msgid "Your cabinet is ready"
+msgstr "Ваш кабинет готов"
+
+msgid ""
+"Your FIBONACCI cabinet is ready. Your details are filled in from the "
+"listing."
+msgstr "Ваш кабинет на FIBONACCI готов. Данные мы заполнили из объявления."
+
+msgid "Activate the listing"
+msgstr "Активировать объявление"
+
+msgid "The button signs you in, no password needed. It works once."
+msgstr ""
+"Кнопка сразу открывает кабинет, пароль не нужен. Она срабатывает один раз."
+
+msgid "If you did not add this listing, just ignore this email."
+msgstr "Если вы не добавляли это объявление, просто проигнорируйте письмо."
+
+#, python-format
+msgid "The listing \"%(car)s\" was added to your FIBONACCI account."
+msgstr "В ваш аккаунт FIBONACCI добавлено объявление «%(car)s»."
+
+#, python-format
+msgid ""
+"One last step is left: activate your listing (€%(price)s) so that it appears"
+" on the platform. Until then it waits in your cabinet as a draft for "
+"%(days)s days."
+msgstr ""
+"Остался последний шаг: активируйте объявление (€%(price)s), чтобы оно "
+"появилось на платформе. До этого оно %(days)s дней хранится в кабинете как "
+"черновик."
+
+msgid "Open your cabinet (the link signs you in, it works once):"
+msgstr ""
+"Откройте кабинет (ссылка сразу выполняет вход и срабатывает один раз):"
+
+msgid "Payment received"
+msgstr "Оплата получена"
+
+msgid ""
+"It is now being reviewed; the paid month starts when it is approved. We will"
+" email you then."
+msgstr ""
+"Сейчас объявление на проверке; оплаченный месяц начнётся после одобрения. Мы"
+" сообщим вам по email."
+
+#, python-format
+msgid "We have received €%(amount)s for the listing \"%(car)s\"."
+msgstr "Мы получили €%(amount)s за объявление «%(car)s»."
+
+#, python-format
+msgid "It is visible on the site until %(date)s."
+msgstr "Оно опубликовано на сайте до %(date)s."
+
+msgid "Payment received: your listing on FIBONACCI"
+msgstr "Оплата получена: ваше объявление на FIBONACCI"
+
+msgid "Add your car in a few minutes"
+msgstr "Разместите автомобиль за пару минут"
+
+msgid ""
+"No sign-up: fill in the form, and your cabinet is created automatically."
+msgstr "Без регистрации: заполните форму, и кабинет создастся автоматически."
+
+msgid "Your listing is saved"
+msgstr "Объявление сохранено"
+
+msgid ""
+"This email already has a FIBONACCI account, so the listing was added to it "
+"as a draft. We have sent a sign-in link there: open it to activate the "
+"listing."
+msgstr ""
+"С этим email уже есть аккаунт FIBONACCI, поэтому объявление сохранено в нём "
+"как черновик. Мы отправили туда ссылку для входа: откройте её, чтобы "
+"активировать объявление."
+
+msgid "Log in with a password"
+msgstr "Войти с паролем"
+
+#, python-format
+msgid ""
+"<span class=\"text-white\">%(email)s</span> already has a FIBONACCI account,"
+" so the listing was added to it as a draft. We have sent a sign-in link "
+"there: open it to activate the listing."
+msgstr ""
+"С адресом <span class=\"text-white\">%(email)s</span> уже есть аккаунт "
+"FIBONACCI, поэтому объявление сохранено в нём как черновик. Мы отправили "
+"туда ссылку для входа: откройте её, чтобы активировать объявление."
+
+#, python-format
+msgid "The draft is kept for %(days)s days. No email? Check the spam folder."
+msgstr "Черновик хранится %(days)s дней. Нет письма? Проверьте папку «Спам»."
+
+msgid "Password"
+msgstr "Пароль"
+
+msgid "You sign in with your password or a link sent to your email."
+msgstr "Вы входите по паролю или по ссылке, которую мы присылаем на email."
+
+msgid ""
+"You sign in with a link sent to your email. Set a password if you also want "
+"to sign in with it."
+msgstr ""
+"Вы входите по ссылке, которую мы присылаем на email. Задайте пароль, если "
+"хотите входить и с ним."
+
+msgid "Change password"
+msgstr "Сменить пароль"
+
+msgid "Set a password"
+msgstr "Задать пароль"
+
+msgid "Open this link to sign in to FIBONACCI. It works once, for 15 minutes:"
+msgstr ""
+"Откройте ссылку, чтобы войти в FIBONACCI. Она срабатывает один раз и "
+"действует 15 минут:"
+
+msgid "Sign in to FIBONACCI"
+msgstr "Вход в FIBONACCI"
+
+msgid "Sign in"
+msgstr "Войти"
+
+msgid "If you did not ask for it, just ignore this email."
+msgstr "Если вы не запрашивали вход, просто проигнорируйте письмо."
+
+msgid "Your sign-in link for FIBONACCI"
+msgstr "Ссылка для входа в FIBONACCI"
+
+msgid ""
+"The sign-in link has expired or was already used. Get a new one on the log "
+"in page."
+msgstr ""
+"Ссылка для входа устарела или уже использована. Получите новую на странице "
+"входа."
+
+msgid "or"
+msgstr "или"
+
+msgid "Email me a sign-in link"
+msgstr "Войти по ссылке из письма"
+
+msgid "No password needed: enter your email and open the link we send."
+msgstr "Без пароля: введите email и откройте ссылку из письма."
+
+msgid "If an account with this email exists, we have sent it a sign-in link."
+msgstr ""
+"Если аккаунт с этим email существует, мы отправили на него ссылку для входа."
+
+msgid ""
+"The link works once, for 15 minutes. No email? Check the spam folder or try "
+"again in a minute."
+msgstr ""
+"Ссылка срабатывает один раз и действует 15 минут. Нет письма? Проверьте "
+"папку «Спам» или попробуйте ещё раз через минуту."
+
+#, python-format
+msgid ""
+"If an account with <span class=\"text-white\">%(email)s</span> exists, we "
+"have sent it a sign-in link."
+msgstr ""
+"Если аккаунт с адресом <span class=\"text-white\">%(email)s</span> "
+"существует, мы отправили на него ссылку для входа."
+
+msgid "You can also sign in with a link sent to your email."
+msgstr "Также можно входить по ссылке, которую мы присылаем на email."
+
+#, python-format
+msgid ""
+"First confirm that %(email)s is yours: we have sent a sign-in link there. "
+"Open it and you will come back to this page."
+msgstr ""
+"Сначала подтвердите, что %(email)s принадлежит вам: мы отправили туда ссылку"
+" для входа. Откройте её, и вы вернётесь на эту страницу."
+
+msgid "Enter your email to get a sign-in link."
+msgstr "Введите email, чтобы получить ссылку для входа."
+
+#, python-format
+msgid "Press the button to sign in as %(email)s."
+msgstr "Нажмите кнопку, чтобы войти как %(email)s."
+
+msgid "Your password is saved."
+msgstr "Пароль сохранён."
+
+#, python-format
+msgid "for %(days)s days"
+msgstr "за %(days)s дней"
+
+msgid "Pay now"
+msgstr "Оплатить"
