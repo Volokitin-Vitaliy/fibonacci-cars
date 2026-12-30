@@ -1998,8 +1998,7 @@ msgid "Activate the listing"
 msgstr "Активировать объявление"
 
 msgid "The button signs you in, no password needed. It works once."
-msgstr ""
-"Кнопка сразу открывает кабинет, пароль не нужен. Она срабатывает один раз."
+msgstr "Кнопка сразу открывает кабинет — без пароля. Ссылка одноразовая."
 
 msgid "If you did not add this listing, just ignore this email."
 msgstr "Если вы не добавляли это объявление, просто проигнорируйте письмо."
@@ -2019,8 +2018,7 @@ msgstr ""
 "черновик."
 
 msgid "Open your cabinet (the link signs you in, it works once):"
-msgstr ""
-"Откройте кабинет (ссылка сразу выполняет вход и срабатывает один раз):"
+msgstr "Открыть кабинет (ссылка сразу выполняет вход, без пароля):"
 
 msgid "Payment received"
 msgstr "Оплата получена"
@@ -2100,8 +2098,8 @@ msgstr "Задать пароль"
 
 msgid "Open this link to sign in to FIBONACCI. It works once, for 15 minutes:"
 msgstr ""
-"Откройте ссылку, чтобы войти в FIBONACCI. Она срабатывает один раз и "
-"действует 15 минут:"
+"Нажмите кнопку, чтобы войти в FIBONACCI. Ссылка одноразовая и действует 15 "
+"минут."
 
 msgid "Sign in to FIBONACCI"
 msgstr "Вход в FIBONACCI"
@@ -2110,10 +2108,10 @@ msgid "Sign in"
 msgstr "Войти"
 
 msgid "If you did not ask for it, just ignore this email."
-msgstr "Если вы не запрашивали вход, просто проигнорируйте письмо."
+msgstr "Если вы не запрашивали вход — просто проигнорируйте это письмо."
 
 msgid "Your sign-in link for FIBONACCI"
-msgstr "Ссылка для входа в FIBONACCI"
+msgstr "Ваша ссылка для входа в FIBONACCI"
 
 msgid ""
 "The sign-in link has expired or was already used. Get a new one on the log "
@@ -2126,29 +2124,28 @@ msgid "or"
 msgstr "или"
 
 msgid "Email me a sign-in link"
-msgstr "Войти по ссылке из письма"
+msgstr "Войти по ссылке на email"
 
 msgid "No password needed: enter your email and open the link we send."
-msgstr "Без пароля: введите email и откройте ссылку из письма."
+msgstr "Пароль не нужен — пришлём ссылку для входа на почту"
 
 msgid "If an account with this email exists, we have sent it a sign-in link."
-msgstr ""
-"Если аккаунт с этим email существует, мы отправили на него ссылку для входа."
+msgstr "Отправили ссылку для входа. Откройте письмо — и вы в кабинете."
 
 msgid ""
 "The link works once, for 15 minutes. No email? Check the spam folder or try "
 "again in a minute."
 msgstr ""
-"Ссылка срабатывает один раз и действует 15 минут. Нет письма? Проверьте "
-"папку «Спам» или попробуйте ещё раз через минуту."
+"Ссылка одноразовая и действует 15 минут. Письма нет? Загляните в «Спам» или "
+"попробуйте снова через минуту."
 
 #, python-format
 msgid ""
 "If an account with <span class=\"text-white\">%(email)s</span> exists, we "
 "have sent it a sign-in link."
 msgstr ""
-"Если аккаунт с адресом <span class=\"text-white\">%(email)s</span> "
-"существует, мы отправили на него ссылку для входа."
+"Отправили ссылку для входа на <span class=\"text-white\">%(email)s</span>. "
+"Откройте письмо — и вы в кабинете."
 
 msgid "You can also sign in with a link sent to your email."
 msgstr "Также можно входить по ссылке, которую мы присылаем на email."
@@ -2162,7 +2159,7 @@ msgstr ""
 " для входа. Откройте её, и вы вернётесь на эту страницу."
 
 msgid "Enter your email to get a sign-in link."
-msgstr "Введите email, чтобы получить ссылку для входа."
+msgstr "Введите email — пришлём ссылку для входа."
 
 #, python-format
 msgid "Press the button to sign in as %(email)s."
