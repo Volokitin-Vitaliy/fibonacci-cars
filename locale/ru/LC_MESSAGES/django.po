@@ -2174,3 +2174,20 @@ msgstr "за %(days)s дней"
 
 msgid "Pay now"
 msgstr "Оплатить"
+
+#, python-format
+msgid "€%(price)s for %(days)s days · goes live after a quick review"
+msgstr "€%(price)s за %(days)s дней · публикация после быстрой проверки"
+
+msgid "Sell your car in minutes"
+msgstr "Продайте авто за пару минут"
+
+msgid "No sign-up needed. We set up your cabinet for you."
+msgstr "Без регистрации — кабинет создадим сами."
+
+#, python-format
+msgid "%(days)s days"
+msgstr "%(days)s дней"
+
+msgid "Post it"
+msgstr "Разместить"

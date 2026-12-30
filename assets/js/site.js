@@ -182,12 +182,40 @@ document.querySelectorAll('[data-dropdown]').forEach(function (root) {
     var items = root.querySelectorAll('[data-dropdown-item]');
     var empty = root.querySelector('[data-dropdown-empty]');
     if (!button || !panel) return;
+    // Phones: a picker with a search opens as a full-screen sheet sized to the part of the
+    // screen above the keyboard, so the list is never hidden behind it.
+    var phone = window.matchMedia('(max-width: 639px)');
+    var close = null;
+    if (search) {
+        close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'picker-sheet-close';
+        close.setAttribute('aria-label', document.documentElement.lang === 'ru' ? 'Закрыть' : 'Close');
+        close.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+        search.parentNode.classList.add('picker-search-row');
+        search.parentNode.appendChild(close);
+        close.addEventListener('click', function (e) { e.stopPropagation(); setOpen(false); });
+    }
+    function fitSheet() {
+        var vv = window.visualViewport;
+        panel.style.setProperty('--sheet-h', (vv ? vv.height : window.innerHeight) + 'px');
+        panel.style.setProperty('--sheet-top', (vv ? vv.offsetTop : 0) + 'px');
+    }
     function setOpen(open) {
         if (open) document.querySelectorAll('[data-dropdown-panel]').forEach(function (p) { if (p !== panel) p.classList.add('hidden'); });
+        var sheet = open && !!search && phone.matches;
         panel.classList.toggle('hidden', !open);
+        panel.classList.toggle('is-sheet', sheet);
+        document.documentElement.classList.toggle('picker-sheet-open', sheet);
+        if (sheet) {
+            fitSheet();
+            if (window.visualViewport) { visualViewport.addEventListener('resize', fitSheet); visualViewport.addEventListener('scroll', fitSheet); }
+        } else if (window.visualViewport) {
+            visualViewport.removeEventListener('resize', fitSheet); visualViewport.removeEventListener('scroll', fitSheet);
+        }
         if (arrow) arrow.classList.toggle('rotate-180', open);
         button.setAttribute('aria-expanded', open);
-        if (open && search && window.matchMedia('(min-width: 640px)').matches) search.focus();
+        if (open && search) search.focus();
     }
     button.addEventListener('click', function () { setOpen(panel.classList.contains('hidden')); });
     document.addEventListener('click', function (e) { if (!root.contains(e.target)) setOpen(false); });
@@ -335,4 +363,26 @@ document.addEventListener('click', function (e) {
     form.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(store, 400); });
     form.addEventListener('change', store);
     form.addEventListener('submit', function () { try { localStorage.removeItem(key); } catch (e) {} });
+})();
+
+/* Phones: while the keyboard is open (a text field has focus), the bottom menu and the
+   price bar are hidden, so they do not ride up over the form. */
+(function () {
+    if (!window.matchMedia('(pointer: coarse)').matches) return;
+    var root = document.documentElement, timer;
+    function typing(el) {
+        if (!el || !el.matches) return false;
+        if (el.matches('textarea, select, [contenteditable="true"]')) return true;
+        return el.matches('input') && !/^(checkbox|radio|file|button|submit|reset|range|color|image|hidden)$/i.test(el.type);
+    }
+    document.addEventListener('focusin', function (e) {
+        if (!typing(e.target)) return;
+        clearTimeout(timer);
+        root.classList.add('kb-open');
+    });
+    // Moving from one field to the next keeps the keyboard up: wait a moment before showing them again.
+    document.addEventListener('focusout', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () { if (!typing(document.activeElement)) root.classList.remove('kb-open'); }, 150);
+    });
 })();

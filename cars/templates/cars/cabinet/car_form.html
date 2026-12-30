@@ -7,7 +7,7 @@
     <span>{% blocktrans with days=draft_days %}This is your unfinished listing: everything you entered is saved. Drafts are kept for {{ days }} days.{% endblocktrans %}</span>
     <form method="post" action="{% url 'cars:delete' draft.pk %}" class="shrink-0" data-confirm="{% trans 'Delete the draft and start over?' %}">{% csrf_token %}<button class="text-neutral-400 underline underline-offset-4 hover:text-white">{% trans 'Start over' %}</button></form>
 </div>{% endif %}
-{% if not car and payment_required %}<p class="text-sm text-neutral-400 mb-8">{% blocktrans with price=listing_price days=duration %}Publishing a listing costs €{{ price }} for {{ days }} days. After saving you will be taken to the payment page; after payment the listing goes to review.{% endblocktrans %}</p>
+{% if not car and payment_required %}{% if not guest_form %}<p class="text-sm text-neutral-400 mb-8">{% blocktrans with price=listing_price days=duration %}€{{ price }} for {{ days }} days · goes live after a quick review{% endblocktrans %}</p>{% endif %}
 {% elif not car %}<p class="text-sm text-neutral-400 mb-8">{% if moderation %}{% blocktrans with days=duration %}After a moderator approves your listing, it will be published for {{ days }} days.{% endblocktrans %}{% else %}{% blocktrans with days=duration %}Your listing will be published right away for {{ days }} days.{% endblocktrans %}{% endif %}</p>
 {% elif car.is_rejected %}<div class="moderator-note mb-8 max-w-3xl">
     <div class="text-[0.7rem] uppercase tracking-[0.2em] text-red-300/90">{% trans 'Comment from the moderator' %}</div>
@@ -131,11 +131,11 @@
     {% else %}
     {# Stays at the bottom of the screen while the form is filled in: the price is always in view #}
     <div class="sell-bar">
-        <div class="min-w-0 whitespace-nowrap">
-            <div class="text-lg sm:text-xl font-bold leading-tight">{% if payment_required %}€{{ listing_price }}{% else %}{% trans 'Free' %}{% endif %}</div>
-            <div class="text-xs text-neutral-500">{% blocktrans with days=duration %}for {{ days }} days{% endblocktrans %}</div>
+        <div class="min-w-0 whitespace-nowrap flex items-baseline gap-1.5 min-[380px]:gap-2">
+            <span class="text-xl font-bold">{% if payment_required %}€{{ listing_price|floatformat:"-2" }}{% else %}{% trans 'Free' %}{% endif %}</span>
+            <span class="text-sm text-neutral-500">{% blocktrans with days=duration %}{{ days }} days{% endblocktrans %}</span>
         </div>
-        <button type="submit" class="btn btn-primary shrink-0 !px-4 sm:!px-8 !text-[0.72rem] sm:!text-sm">{% if payment_required %}<span class="min-[380px]:hidden">{% trans 'Pay now' %}</span><span class="hidden min-[380px]:inline">{% trans 'Publish and pay' %}</span>{% else %}{% trans 'Publish listing' %}{% endif %}</button>
+        <button type="submit" class="btn btn-primary shrink-0 !px-4 min-[380px]:!px-6 sm:!px-8 !tracking-[0.06em] min-[380px]:!tracking-[0.1em]">{% trans 'Post it' %} <span aria-hidden="true">→</span></button>
     </div>
     {% endif %}
 </form>
