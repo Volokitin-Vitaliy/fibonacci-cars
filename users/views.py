@@ -5,11 +5,12 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import SetPasswordForm
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from . import captcha, verification
+from . import captcha, login_links, verification
 from .forms import AccountForm, LoginForm, RegistrationForm
 
 User = get_user_model()
@@ -104,6 +105,76 @@ class EmailLoginView(LoginView):
                 form.link_sent = True
             self.request.session['verify_email'] = email
         return super().form_invalid(form)
+
+
+@require_POST
+def send_login_link(request):
+    """"Email me a sign-in link" on the login page. The same answer whether or not the
+    address is registered."""
+    from django.core.validators import validate_email
+    from django.core.exceptions import ValidationError
+    email = (request.POST.get('username') or request.POST.get('email') or '').strip().lower()
+    try:
+        validate_email(email)
+    except ValidationError:
+        messages.error(request, _('Enter your email to get a sign-in link.'))
+        return redirect('users:login')
+    user = User.objects.filter(email__iexact=email).first()
+    if user and login_links.may_send(user):
+        login_links.send(request, user, request.POST.get('next', ''))
+    request.session['login_link_email'] = email
+    return redirect('users:login_link_sent')
+
+
+def login_link_sent(request):
+    return render(request, 'users/login_link_sent.html', {'email': request.session.get('login_link_email', '')})
+
+
+def link_login(request, token):
+    found = login_links.user_from(token)
+    if found is None:
+        return render(request, 'users/link_failed.html', status=400)
+    user, next_url = found
+    if request.method != 'POST':
+        # Mail scanners open links on their own; only a button press by a person signs in.
+        return render(request, 'users/confirm_action.html', {
+            'title': _('Sign in to FIBONACCI'), 'email': user.email,
+            'text': _('Press the button to sign in as %(email)s.') % {'email': user.email},
+            'button': _('Sign in'),
+        })
+    if not user.email_verified or not user.is_active:   # the link came by email: the address is confirmed
+        if not user.has_usable_password():
+            # An account made when someone added a car with this email: whoever typed the
+            # address may not own it, so their sessions end once the real owner confirms it.
+            user.set_unusable_password()
+        user.email_verified = user.is_active = True
+        user.save(update_fields=['email_verified', 'is_active', 'password'])
+    login(request, user, backend='django.contrib.auth.backends.ModelBackend')   # the link stops working
+    request.session.pop('login_link_email', None)
+    return redirect(next_url or 'cars:my_cars')
+
+
+@login_required
+def password(request):
+    """Set a password (accounts made when adding a car have none) or change it."""
+    from django.contrib.auth import update_session_auth_hash
+    from django.contrib.auth.forms import PasswordChangeForm
+    if not request.user.email_verified:
+        # Made when a car was added: the address is not confirmed yet (whoever typed it
+        # may not own it), so a password is set only after signing in with the emailed link.
+        if login_links.may_send(request.user):
+            login_links.send(request, request.user, reverse('users:password'))
+        return render(request, 'users/password.html', {'confirm_first': True, 'section': 'account'})
+    has_password = request.user.has_usable_password()
+    form_class = PasswordChangeForm if has_password else SetPasswordForm
+    form = form_class(request.user, request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        update_session_auth_hash(request, form.user)
+        messages.success(request, _('Your password is saved.'))
+        return redirect('users:account')
+    return render(request, 'users/password.html', {'form': form, 'has_password': has_password,
+                                                   'section': 'account'})
 
 
 @require_POST

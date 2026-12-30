@@ -19,7 +19,7 @@ from django_countries.fields import Country
 
 from users import captcha
 
-from . import favorites, payments, search, seo, services, telegram
+from . import favorites, payments, search, selling, seo, services, telegram
 from .forms import CarFilterForm, CarForm
 from .models import Car, CarPhoto, Make, Payment
 
@@ -344,33 +344,75 @@ def my_cars(request):
     })
 
 
-@login_required
 def car_create(request):
-    phone = request.user.phone or ''
-    initial = {'contact_name': request.user.full_name, 'contact_phone': phone,
-               'contact_whatsapp': phone, 'country': str(request.user.country or '')}
-    form = CarForm(request.POST or None, request.FILES or None, initial=initial)
-    if request.method == 'POST' and form.is_valid() and captcha.check(request, form):
-        form.instance.owner = request.user
-        form.instance.source = Car.Source.USER
-        form.instance.status = Car.Status.INACTIVE
-        if payments.required_for(request.user):
-            form.instance.moderation = Car.Moderation.AWAITING_PAYMENT
-            car = form.save()
-            return _start_payment(request, car)
-        car = form.save()
-        if services.submit_for_review(car):
-            messages.success(request, _('Thank you! Your listing has been sent for review. We will email you once it is approved.'))  # noqa: E501
-        else:
-            car.activate()
-            messages.success(request, _('Your listing is published for %(days)s days.')
-                             % {'days': settings.LISTING_DURATION_DAYS})
-        return redirect(car)
+    """The "Sell" form, open to everyone: a visitor who is not signed in adds an email and
+    gets an account on submit (see selling.py). An unpaid draft opens again here."""
+    user = request.user
+    signed_in = user.is_authenticated
+    draft = selling.latest_draft(user)
+    initial = {}
+    if signed_in and draft is None:
+        phone = user.phone or ''
+        initial = {'contact_name': user.full_name, 'contact_phone': phone,
+                   'contact_whatsapp': phone, 'country': str(user.country or '')}
+    form = CarForm(request.POST or None, request.FILES or None, initial=initial, instance=draft)
+    guest_form = None if signed_in else selling.GuestForm(request.POST or None)
+    if request.method == 'POST':
+        valid = form.is_valid()
+        valid = (guest_form is None or guest_form.is_valid()) and valid
+        if valid and captcha.check(request, form):
+            return _submit_new_car(request, form, guest_form)
+    pay = payments.required_for(user)
     return render(request, 'cars/cabinet/car_form.html', {
-        'form': form, 'section': 'add', 'duration': settings.LISTING_DURATION_DAYS,
-        'moderation': settings.LISTING_MODERATION,
-        'payment_required': payments.required_for(request.user), 'listing_price': payments.price(),
-        'max_photos': settings.LISTING_MAX_PHOTOS})
+        'form': form, 'guest_form': guest_form, 'draft': draft, 'section': 'add',
+        'duration': settings.LISTING_DURATION_DAYS, 'moderation': settings.LISTING_MODERATION,
+        'payment_required': pay, 'listing_price': payments.price(),
+        'max_photos': settings.LISTING_MAX_PHOTOS,
+        'photos': draft.photos.all() if draft else (), 'draft_days': selling.DRAFT_DAYS,
+        'removed_photos': request.POST.getlist('remove_photo'),
+    })
+
+
+def _submit_new_car(request, form, guest_form):
+    owner, new_account = request.user, False
+    if guest_form is not None:
+        owner, new_account = selling.account_for(request, guest_form.cleaned_data['email'], form)
+    pay = payments.required_for(owner)
+    car = form.instance
+    car.owner, car.source, car.status = owner, Car.Source.USER, Car.Status.INACTIVE
+    if pay or (guest_form is not None and not new_account):
+        # Unpaid, or added to an existing account by someone not signed in to it: a draft
+        # until its owner pays (or, when listings are free, presses Publish in the cabinet).
+        car.moderation = Car.Moderation.AWAITING_PAYMENT
+    car = form.save()
+    if guest_form is not None and not new_account:
+        selling.send_draft_email(request, car, owner, new_account=False)
+        request.session['draft_email'] = owner.email
+        return redirect('cars:draft_saved')
+    if pay:
+        if new_account:
+            selling.send_draft_email(request, car, owner, new_account=True)
+        return _start_payment(request, car)
+    if new_account:
+        selling.send_welcome_email(request, car, owner)
+    return _publish_new_car(request, car)
+
+
+def _publish_new_car(request, car):
+    if services.submit_for_review(car):
+        messages.success(request, _('Thank you! Your listing has been sent for review. We will email you once it is approved.'))  # noqa: E501
+    else:
+        car.activate()
+        messages.success(request, _('Your listing is published for %(days)s days.')
+                         % {'days': settings.LISTING_DURATION_DAYS})
+    return redirect(car)
+
+
+def draft_saved(request):
+    """A listing added to an existing account by someone not signed in: its owner
+    gets a sign-in link to pay for it."""
+    return render(request, 'cars/sell_draft_saved.html', {
+        'email': request.session.get('draft_email', ''), 'days': selling.DRAFT_DAYS})
 
 
 def _own_car(request, pk):
@@ -416,6 +458,10 @@ def car_activate(request, pk):
     if car.is_listing_active:
         messages.info(request, _('This listing is already active.'))
     elif car.moderation == Car.Moderation.AWAITING_PAYMENT:
+        if not payments.required_for(request.user):   # a draft while listings are free
+            car.moderation = Car.Moderation.PENDING
+            car.save(update_fields=['moderation'])
+            return _publish_new_car(request, car)
         return _start_payment(request, car)
     elif not car.is_approved:
         messages.error(request, _('The listing can be activated after it has been approved.'))

@@ -77,6 +77,8 @@ def fulfill(reference, paid):
         payment.save(update_fields=['status', 'paid_at'])
         if payment.car is not None:
             apply_to_car(payment)
+            from . import selling
+            transaction.on_commit(lambda: selling.send_paid_email(payment))
     return payment
 
 

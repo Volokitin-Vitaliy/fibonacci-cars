@@ -53,6 +53,16 @@ class TrackingTests(TestCase):
         self.client.get('/ru/vehicles/', HTTP_USER_AGENT=DESKTOP, HTTP_REFERER='http://testserver/ru/')
         self.assertEqual(PageView.objects.get().source, '')
 
+    def test_forged_baidu_referrer_is_counted_as_bot(self):
+        from analytics import tracking
+        from analytics.models import PageView
+        ua = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36'
+        self.client.get('/ru/', HTTP_USER_AGENT=ua, HTTP_REFERER='https://m.baidu.com/s?wd=x')
+        self.client.get('/ru/vehicles/', HTTP_USER_AGENT=ua)
+        visitor = PageView.objects.first().visitor
+        tracking.confirm_human(visitor)
+        self.assertFalse(PageView.objects.filter(visitor=visitor, is_human=True).exists())
+
     def test_bots_staff_admin_json_and_errors_are_not_counted(self):
         self.client.get('/ru/', HTTP_USER_AGENT='Mozilla/5.0 (compatible; Googlebot/2.1)')
         self.client.get('/ru/', HTTP_USER_AGENT='')

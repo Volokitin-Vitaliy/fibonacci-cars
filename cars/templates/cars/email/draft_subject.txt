@@ -1,0 +1,1 @@
+{% load i18n %}{% if payment_required %}{% trans 'One last step: activate your listing on FIBONACCI' %}{% else %}{% trans 'Your FIBONACCI cabinet is ready' %}{% endif %}

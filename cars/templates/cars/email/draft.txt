@@ -1,0 +1,13 @@
+{% load i18n %}{% blocktrans with name=user.first_name %}Hello {{ name }},{% endblocktrans %}
+
+{% if new_account %}{% trans 'Your FIBONACCI cabinet is ready. Your details are filled in from the listing.' %}
+{% else %}{% blocktrans with car=car %}The listing "{{ car }}" was added to your FIBONACCI account.{% endblocktrans %}
+{% endif %}{% if payment_required %}
+{% blocktrans with price=price %}One last step is left: activate your listing (€{{ price }}) so that it appears on the platform. Until then it waits in your cabinet as a draft for {{ days }} days.{% endblocktrans %}
+{% endif %}
+{% trans 'Open your cabinet (the link signs you in, it works once):' %}
+{{ link }}
+
+{% trans 'If you did not add this listing, just ignore this email.' %}
+
+FIBONACCI

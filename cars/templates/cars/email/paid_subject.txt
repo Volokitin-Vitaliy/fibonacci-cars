@@ -1,0 +1,1 @@
+{% load i18n %}{% trans 'Payment received: your listing on FIBONACCI' %}

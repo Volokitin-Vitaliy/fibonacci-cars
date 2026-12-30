@@ -17,6 +17,11 @@ BOTS = re.compile(
     r'httpclient|okhttp|java/|go-http|axios|node-fetch|postman|insomnia|scan|check|validator|feed',
     re.I)
 
+# Referrers that only bots send us: headless browsers from China forge a Baidu search
+# referrer (a real Baidu user would not land on a European car site). Such a visitor runs
+# the page script, so it is kept out of the people count by its referrer instead.
+FAKE_REFERRERS = re.compile(r'(^|\.)baidu\.com$', re.I)
+
 # Referring sites grouped into named sources; anything else is shown by its domain.
 SOURCES = [
     ('Google', r'(^|\.)google\.'), ('Yandex', r'(^|\.)yandex\.|(^|\.)ya\.ru$'), ('Bing', r'(^|\.)bing\.com$'),
@@ -206,5 +211,17 @@ def confirm_human(visitor):
     """The page's script reported back: this visitor's recent pages were opened by a person."""
     from datetime import timedelta
     from .models import PageView
+    if is_fake_visitor(visitor):
+        return
     PageView.objects.filter(visitor=visitor, is_human=False,
                             created_at__gte=timezone.now() - timedelta(hours=6)).update(is_human=True)
+
+
+def fake_referrer_views():
+    """Page views that came with a referrer only bots send."""
+    from .models import PageView
+    return PageView.objects.filter(referrer__iregex=FAKE_REFERRERS.pattern)
+
+
+def is_fake_visitor(visitor):
+    return fake_referrer_views().filter(visitor=visitor).exists()

@@ -1,0 +1,8 @@
+{% load i18n %}{% blocktrans with name=user.first_name %}Hello {{ name }},{% endblocktrans %}
+
+{% trans 'Open this link to sign in to FIBONACCI. It works once, for 15 minutes:' %}
+{{ link }}
+
+{% trans 'If you did not ask for it, just ignore this email.' %}
+
+FIBONACCI
