@@ -778,3 +778,28 @@ p.ob-metal-text { padding-bottom: .15em; margin-bottom: -.15em; }
     box-shadow: 0 18px 50px -12px rgba(0,0,0,.85);
 }
 @media (min-width: 1024px) { .sell-bar { bottom: 6.25rem; } }
+
+/* Pickers with a search on phones: a full-screen sheet above the keyboard (see site.js). */
+.picker-sheet-close { display: none; }
+@media (max-width: 639px) {
+    .picker-panel.is-sheet {
+        position: fixed; z-index: 70; left: 0; right: 0; top: var(--sheet-top, 0); height: var(--sheet-h, 100dvh);
+        margin: 0; width: 100%; max-width: none; border-radius: 0; border: 0;
+        display: flex; flex-direction: column; background: #0b0b0d;
+        padding-top: env(safe-area-inset-top);
+    }
+    .picker-panel.is-sheet > :last-child { flex: 1 1 auto; max-height: none !important; overflow-y: auto; overscroll-behavior: contain; }
+    .picker-panel.is-sheet .picker-search-row { display: flex; align-items: center; gap: .5rem; padding: .75rem; }
+    .picker-panel.is-sheet .picker-sheet-close {
+        display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 999px;
+        color: #e5e5e5; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+    }
+    html.picker-sheet-open, html.picker-sheet-open body { overflow: hidden; }
+    html.picker-sheet-open .bottom-nav, html.picker-sheet-open .sell-bar { visibility: hidden; }
+}
+
+/* Keyboard open on a phone (site.js): the bottom menu and the price bar step aside. */
+@media (pointer: coarse) and (max-width: 1023px) {
+    html.kb-open .bottom-nav { display: none !important; }
+    html.kb-open .sell-bar { visibility: hidden; }   /* keeps its place: the page does not jump */
+}
