@@ -4,6 +4,7 @@ from urllib.parse import quote
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import BooleanField, Case, Count, F, IntegerField, Prefetch, Q, Value, When
@@ -509,21 +510,38 @@ def _payment_message(request, payment):
         messages.info(request, _('We are waiting for the payment confirmation. Your listing will be activated in a moment.'))  # noqa: E501
 
 
-@login_required
+def _back_from_payment(request, payment):
+    """Coming back from the payment page: into the cabinet, signed in (the payment app may
+    have opened another browser), with the paid listing highlighted."""
+    if payment is None:
+        return redirect('cars:my_cars')
+    if request.user.is_authenticated and request.user.pk != payment.user_id:
+        return redirect('cars:my_cars')
+    if not request.user.is_authenticated:
+        payer = payments.payer_from_return(payment, request.GET.get('t'))
+        if payer is None:
+            return redirect('cars:my_cars')   # the login page, then the cabinet
+        last_login = payer.last_login
+        login(request, payer, backend='django.contrib.auth.backends.ModelBackend')
+        # Keep the sign-in time: the links in the emails stay valid (they stop working on a sign-in).
+        type(payer).objects.filter(pk=payer.pk).update(last_login=last_login)
+    _payment_message(request, payment)
+    if payment.car_id:
+        return redirect(f"{reverse('cars:my_cars')}?paid={payment.car_id}#car-{payment.car_id}")
+    return redirect('cars:my_cars')
+
+
 def payment_success(request):
     """Stripe redirects here after checkout."""
     session_id = request.GET.get('session_id', '')
-    payment = Payment.objects.filter(reference=session_id, user=request.user).first()
-    if payment is None:
-        return redirect('cars:my_cars')
-    if payment.status != Payment.Status.PAID:
+    payment = Payment.objects.filter(reference=session_id).first() if session_id else None
+    if payment is not None and payment.status != Payment.Status.PAID:
         try:
             payments.stripe_fulfill(payments.retrieve_session(session_id))
         except Exception:
             pass
         payment.refresh_from_db()
-    _payment_message(request, payment)
-    return redirect('cars:my_cars')
+    return _back_from_payment(request, payment)
 
 
 @csrf_exempt
@@ -563,14 +581,14 @@ def wayforpay_return(request):
     if data:
         payments.wayforpay_process(data)
     order = data.get('orderReference', '')
-    return redirect(reverse('wayforpay_done') + (f'?{urlencode({"order": order})}' if order else ''))
+    query = {k: v for k, v in (('order', order), ('t', request.GET.get('t', ''))) if v}
+    return redirect(reverse('wayforpay_done') + (f'?{urlencode(query)}' if query else ''))
 
 
-@login_required
 def wayforpay_done(request):
-    payment = Payment.objects.filter(reference=request.GET.get('order', ''), user=request.user).first()
-    _payment_message(request, payment)
-    return redirect('cars:my_cars')
+    order = request.GET.get('order', '')
+    payment = Payment.objects.filter(reference=order).first() if order else None
+    return _back_from_payment(request, payment)
 
 
 def robots_txt(request):

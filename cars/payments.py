@@ -16,6 +16,8 @@ from urllib.parse import urlparse
 
 import stripe
 from django.conf import settings
+from django.core import signing
+from django.core.cache import cache
 from django.db import transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -48,6 +50,33 @@ def required_for(user):
 
 def price():
     return Decimal(settings.LISTING_PRICE_EUR).quantize(Decimal('0.01'))
+
+
+# --- Coming back from the payment page ----------------------------------------
+# The return address carries a signed token for the payment, so the payer lands in
+# their cabinet even when the bank or the payment app opened another browser (no
+# session there). It works once, for RETURN_MAX_AGE.
+RETURN_SALT = 'payments.return'
+RETURN_MAX_AGE = 60 * 60 * 2
+
+
+def return_token(reference):
+    return signing.dumps(reference, salt=RETURN_SALT)
+
+
+def payer_from_return(payment, token):
+    """The payment's user when the token was made for this payment and not used yet.
+    WayForPay's token names the order; Stripe's names the car and the user, since the
+    session id is only known after the return address is set."""
+    if payment is None or payment.user is None or not payment.user.is_active:
+        return None
+    try:
+        value = signing.loads(token or '', salt=RETURN_SALT, max_age=RETURN_MAX_AGE)
+    except signing.BadSignature:
+        return None
+    if value not in (payment.reference, f'car-{payment.car_id}-user-{payment.user_id}'):
+        return None
+    return payment.user if cache.add(f'payment-return:{payment.reference}', 1, RETURN_MAX_AGE) else None
 
 
 def start(request, car):
@@ -137,7 +166,7 @@ def _wayforpay_start(request, car):
         'productPrice[]': f'{amount:.2f}',
         'clientEmail': request.user.email,
         'language': 'RU' if request.LANGUAGE_CODE == 'ru' else 'EN',
-        'returnUrl': request.build_absolute_uri(reverse('wayforpay_return')),
+        'returnUrl': request.build_absolute_uri(reverse('wayforpay_return')) + '?t=' + return_token(reference),
         'serviceUrl': request.build_absolute_uri(reverse('wayforpay_callback')),
     }
     fields['merchantSignature'] = _sign(
@@ -219,7 +248,8 @@ def _stripe_start(request, car):
             },
         }],
         metadata={'car_id': str(car.pk), 'user_id': str(request.user.pk)},
-        success_url=request.build_absolute_uri(reverse('cars:payment_success')) + '?session_id={CHECKOUT_SESSION_ID}',
+        success_url=(request.build_absolute_uri(reverse('cars:payment_success'))
+                     + '?session_id={CHECKOUT_SESSION_ID}&t=' + return_token(f'car-{car.pk}-user-{request.user.pk}')),
         cancel_url=request.build_absolute_uri(reverse('cars:my_cars')),
     )
     Payment.objects.create(car=car, user=request.user, amount=amount, currency='EUR',

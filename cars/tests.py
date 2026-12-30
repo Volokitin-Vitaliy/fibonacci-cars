@@ -2123,3 +2123,48 @@ class LoginLinkTests(TestCase):
         page = self.client.get(reverse('users:password'))
         self.assertNotContains(page, 'new_password1')
         self.assertEqual(mail.outbox[0].to, ['new@example.com'])
+
+
+@override_settings(MEDIA_ROOT='/tmp/fibonacci-test-media', LISTING_PAYMENT_REQUIRED=True, LISTING_MODERATION=True)
+class PaymentReturnTests(TestCase):
+    """After paying, the payer lands in the cabinet with the listing under review,
+    even in another browser."""
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        self.user = make_user()
+        self.car = make_listing(self.user)
+        Car.objects.filter(pk=self.car.pk).update(moderation=Car.Moderation.AWAITING_PAYMENT)
+        self.payment = Payment.objects.create(car=self.car, user=self.user, amount=Decimal('10.00'),
+                                              provider='wayforpay', reference='FIB-1-abc')
+        payments.fulfill('FIB-1-abc', paid=True)
+        self.client.cookies.load(LANG)
+
+    def test_new_browser_is_signed_in_and_sees_the_listing_under_review(self):
+        token = payments.return_token('FIB-1-abc')
+        response = self.client.get(reverse('wayforpay_done'), {'order': 'FIB-1-abc', 't': token})
+        target = f"{reverse('cars:my_cars')}?paid={self.car.pk}#car-{self.car.pk}"
+        self.assertRedirects(response, target, fetch_redirect_response=False)
+        page = self.client.get(target)
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'Pending review')
+        self.assertContains(page, 'ring-2')
+        # The token works once.
+        other = Client()
+        other.cookies.load(LANG)
+        response = other.get(reverse('wayforpay_done'), {'order': 'FIB-1-abc', 't': token})
+        self.assertNotIn('_auth_user_id', other.session)
+
+    def test_without_a_valid_token_nobody_is_signed_in(self):
+        self.client.get(reverse('wayforpay_done'), {'order': 'FIB-1-abc', 't': 'forged'})
+        self.assertNotIn('_auth_user_id', self.client.session)
+        token = payments.return_token('FIB-OTHER')
+        self.client.get(reverse('wayforpay_done'), {'order': 'FIB-1-abc', 't': token})
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_return_post_keeps_the_token(self):
+        token = payments.return_token('FIB-1-abc')
+        response = self.client.post(f"{reverse('wayforpay_return')}?t={token}", {})
+        from urllib.parse import parse_qs, urlsplit
+        self.assertEqual(parse_qs(urlsplit(response['Location']).query)['t'], [token])
