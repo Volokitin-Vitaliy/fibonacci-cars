@@ -7,7 +7,7 @@
     <span>{% blocktrans with days=draft_days %}This is your unfinished listing: everything you entered is saved. Drafts are kept for {{ days }} days.{% endblocktrans %}</span>
     <form method="post" action="{% url 'cars:delete' draft.pk %}" class="shrink-0" data-confirm="{% trans 'Delete the draft and start over?' %}">{% csrf_token %}<button class="text-neutral-400 underline underline-offset-4 hover:text-white">{% trans 'Start over' %}</button></form>
 </div>{% endif %}
-{% if not car and payment_required %}<p class="text-sm text-neutral-400 mb-8">{% blocktrans with price=listing_price days=duration %}Publishing a listing costs €{{ price }} for {{ days }} days. After saving you will be taken to the payment page; after payment the listing goes to review.{% endblocktrans %}</p>
+{% if not car and payment_required %}{% if not guest_form %}<p class="text-sm text-neutral-400 mb-8">{% blocktrans with price=listing_price days=duration %}€{{ price }} for {{ days }} days · goes live after a quick review{% endblocktrans %}</p>{% endif %}
 {% elif not car %}<p class="text-sm text-neutral-400 mb-8">{% if moderation %}{% blocktrans with days=duration %}After a moderator approves your listing, it will be published for {{ days }} days.{% endblocktrans %}{% else %}{% blocktrans with days=duration %}Your listing will be published right away for {{ days }} days.{% endblocktrans %}{% endif %}</p>
 {% elif car.is_rejected %}<div class="moderator-note mb-8 max-w-3xl">
     <div class="text-[0.7rem] uppercase tracking-[0.2em] text-red-300/90">{% trans 'Comment from the moderator' %}</div>
