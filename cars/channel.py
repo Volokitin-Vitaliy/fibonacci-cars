@@ -5,8 +5,8 @@ gets a short post: an album of up to 5 photos with the key facts and a link to t
 Posts go out one at a time from a queue (one an hour by default, nothing at night),
 so a big import does not flood the channel. The newest car always goes first; a car that
 has waited longer than TELEGRAM_CHANNEL_MAX_AGE_DAYS is dropped from the queue, and so is a
-car that was on the site before under another record (Hollmann sometimes lists the same car
-again under a new number), so the channel only ever shows fresh cars. When a car leaves the site its post is
+car that was on the site before and is relisted under a new number (same make, model, year,
+mileage and price as a car that has left the site), so the channel only ever shows fresh cars. When a car leaves the site its post is
 marked "❌ Продано"; if it comes back, the mark is removed.
 
 Settings (.env): TELEGRAM_BOT_TOKEN, TELEGRAM_CHANNEL (@name or -100… id),
@@ -158,13 +158,18 @@ def queue_new_cars():
 
 
 def is_repeat(car):
-    """The same car already on the site before under another record: Hollmann sometimes lists a car
-    again under a new number, and it would look new. Same make, model, year and mileage = same car."""
-    if car.mileage_km is None:
+    """The same car relisted under a new number: an earlier car with the same make, model, year,
+    mileage and price that has since left the site. New cars all show a nominal mileage (Hollmann:
+    50 km) and often no year, so without the price and the "has left" check every new unit of a
+    popular model looked like a repeat and the channel went silent."""
+    if car.mileage_km is None or car.price is None:
         return False
-    return type(car).objects.filter(
-        make=car.make, model=car.model, year=car.year, mileage_km=car.mileage_km, created_at__lt=car.created_at,
-    ).exclude(pk=car.pk).exists()
+    Car = type(car)
+    earlier = Car.objects.filter(
+        make=car.make, model=car.model, year=car.year, mileage_km=car.mileage_km,
+        price=car.price, currency=car.currency, created_at__lt=car.created_at,
+    ).exclude(pk=car.pk)
+    return earlier.exclude(pk__in=Car.objects.listed().values('pk')).exists()
 
 
 def drop_stale(now=None):

@@ -1781,15 +1781,34 @@ class ChannelTests(TestCase):
         self.channel.run(self.at(12))
         self.assertIn('Model 4', self.sent[-1][2])                                  # newest goes first
         self.assertEqual(ChannelPost.objects.get(car=old).status, 'skipped')        # stale: never posted
-        # Hollmann lists Model 3 again under a new number: same make, model, year and mileage.
-        again = self.car(5)
-        Car.objects.filter(pk=again.pk).update(model='Model 3', created_at=self.at(11) + timedelta(minutes=30))
         ChannelPost.objects.filter(status='sent').update(sent_at=self.at(8))
         self.channel.run(self.at(13))
         self.assertIn('Model 3', self.sent[-1][2])                                  # the original
+        # Model 3 leaves the site and Hollmann lists it again under a new number: same make,
+        # model, year, mileage and price.
+        Car.objects.filter(pk=newer.pk).update(is_published=False)
+        again = self.car(5)
+        Car.objects.filter(pk=again.pk).update(model='Model 3', created_at=self.at(13) + timedelta(minutes=5))
+        ChannelPost.objects.filter(status='sent').update(sent_at=self.at(8))
+        self.channel.run(self.at(14))
         self.assertEqual(ChannelPost.objects.get(car=again).status, 'skipped')      # the repeat is not posted
         self.assertEqual(ChannelPost.objects.filter(car__model='Model 3', status='sent').count(), 1)
         self.assertIn('Posts by status', self.channel.status())
+
+    def test_new_units_of_the_same_model_are_all_posted(self):
+        """New cars come with a nominal 50 km and no year: other units of a model are not repeats."""
+        from cars.models import ChannelPost
+        self.car(1)
+        self.channel.run(self.at(12))
+        first, second, third = self.car(2), self.car(3), self.car(4)
+        Car.objects.filter(pk__in=[first.pk, second.pk, third.pk]).update(model='Purosangue', year=None,
+                                                                          created_at=self.at(10))
+        Car.objects.filter(pk=second.pk).update(price=Decimal('301000'), created_at=self.at(11))
+        Car.objects.filter(pk=third.pk).update(created_at=self.at(11) + timedelta(minutes=30))   # same price, the first is still listed
+        for hour in (13, 14, 15):
+            ChannelPost.objects.filter(status='sent').update(sent_at=self.at(8))
+            self.channel.run(self.at(hour))
+        self.assertEqual(ChannelPost.objects.filter(car__model='Purosangue', status='sent').count(), 3)
 
     def test_old_car_back_on_sale_is_not_posted_as_new(self):
         """A car that was off the site when the channel started (no post record) and comes back later."""
